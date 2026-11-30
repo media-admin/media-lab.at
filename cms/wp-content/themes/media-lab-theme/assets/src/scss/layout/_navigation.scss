@@ -32,7 +32,8 @@
     // Fluid horizontal padding statt festem $spacing-6
     // Oben/unten pro Projekt einstellbar: --header-padding-block (Standard wie bisher). Mobil gilt --header-mobile-height.
     padding:         var(--header-padding-block, #{$spacing-4}) var(--container-padding);
-    max-width:       1400px;
+    // Gleiche Breite wie .container (Top Header, Content, Footer)
+    max-width:       $container-width;
     margin:          0 auto;
 }
 
@@ -59,6 +60,9 @@
     display: none;
 
     @include respond-to('lg') { display: flex; }
+
+    // Die globale Regel li { margin-bottom } (base/_typography.scss) schob die Menüpunkte nach oben
+    li { margin-bottom: 0; }
 
     ul {
         list-style:  none;
@@ -123,6 +127,10 @@
     // ── Gemeinsame Dropdown-Basis (Level 2, 3, 4) ─────────────────────────────
 
     .sub-menu {
+        // Einträge untereinander (ul { display:flex } oben würde sie sonst nebeneinander legen)
+        display:        flex;
+        flex-direction: column;
+        align-items:    stretch;
         position:      absolute;
         min-width:     240px;
         max-width:     300px;
@@ -240,41 +248,95 @@
 
 // ── Mega Menu (optional) ──────────────────────────────────────────────────────
 
-.mega-menu {
+// Aufbau im Menü-Editor: Leistungen (CSS-Klasse mega-menu)
+//   └ Spaltenüberschrift (Individueller Link "#")
+//       └ Einträge der Spalte
+//
+// Der Selektor beginnt bewusst mit .primary-menu, damit er die allgemeinen
+// Dropdown-Regeln oben (Flyout, Pfeil, Hover-Einrückung) sicher überschreibt.
+// Wirkt nur im Desktop-Menü, das mobile Menü bleibt unverändert.
+
+.primary-menu .mega-menu {
     position: static !important;
 
     > .sub-menu {
         left:      0;
         right:     0;
-        width:     100%;
+        width:     calc(100% - 2 * var(--container-padding, #{$spacing-4}));
         max-width: 1200px;
+        min-width: 0;
         margin:    0 auto;
-        display:   grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap:       $spacing-4;
         padding:   var(--space-xl);
+        display:   grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        align-items: start;
+        gap:       $spacing-6;
 
+        // Menü schließt leicht verzögert, damit die Maus vom Menüpunkt
+        // über den Abstand im Header ins Panel wechseln kann.
+        transition: opacity 0.2s ease 0.25s, visibility 0s linear 0.45s, transform 0.2s ease 0.25s;
+
+        // ── Spalte (Ebene 2) ──────────────────────────────────────────────────
         > li {
+            // Spaltenüberschrift
             > a {
-                font-weight:    600;
-                font-size:      var(--text-base);
+                padding:        0 $spacing-3 $spacing-2;
                 margin-bottom:  $spacing-2;
-                pointer-events: none;
-                color:          var(--color-text) !important;
-                padding-left:   0 !important;
+                border-bottom:  1px solid var(--color-border);
+                font-size:      var(--text-base);
+                font-weight:    700;
+                color:          var(--color-text);
+                pointer-events: none;   // Überschrift ist kein Link (URL #)
+
+                &:hover {
+                    padding-left: $spacing-3;
+                    background:   transparent;
+                    color:        var(--color-text);
+                }
             }
 
-            .sub-menu {
-                position:   static;
-                opacity:    1;
-                visibility: visible;
-                transform:  none;
-                box-shadow: none;
-                border:     none;
-                padding:    0;
-                min-width:  auto;
+            // Kein Flyout-Pfeil bei der Überschrift
+            &.menu-item-has-children > a::after { content: none; }
+
+            // ── Einträge der Spalte (Ebene 3) ─────────────────────────────────
+            > .sub-menu {
+                position:       static;
+                display:        flex;
+                flex-direction: column;
+                align-items:    stretch;
+                gap:            $spacing-1;
+                width:          auto;
+                min-width:      0;
+                max-width:      none;
+                margin:         0;
+                padding:        0;
+                background:     transparent;
+                border:         none;
+                border-radius:  0;
+                box-shadow:     none;
+                opacity:        1;
+                visibility:     visible;
+                transform:      none;
+
+                li a {
+                    padding:       $spacing-2 $spacing-3;
+                    border-radius: $radius-sm;
+                    white-space:   normal;
+                    justify-content: flex-start;
+                    transition:    background 0.15s ease, color 0.15s ease;
+
+                    &:hover { padding-left: $spacing-3; }
+                }
             }
         }
+    }
+
+    &:hover > .sub-menu,
+    &:focus-within > .sub-menu {
+        opacity:          1;
+        visibility:       visible;
+        transform:        translateY(0);
+        transition-delay: 0s;
     }
 }
 

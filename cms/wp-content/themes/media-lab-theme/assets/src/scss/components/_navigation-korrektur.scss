@@ -1,0 +1,16 @@
+// Korrektur Mega-Menü: unsichtbares Panel blockiert die Maus.
+//
+// Ursache: Das Panel ist über opacity: 0 und visibility: hidden ausgeblendet.
+// Die Untermenüs darin setzen aber visibility: visible (Mega-Menü-Regel im
+// Theme). Ein sichtbares Kind in einem versteckten Elternteil bleibt aber
+// anklickbar. Wer mit der Maus über den Seiteninhalt unter dem Header fährt
+// (zum Beispiel über die Projektfilter), trifft diese unsichtbaren Links, und
+// das Panel öffnet sich.
+//
+// Lösung: Die Untermenüs übernehmen die Sichtbarkeit des Panels (inherit).
+// Das Panel selbst bleibt unverändert, auch seine kurze Ausblendzeit
+// (visibility-Übergang), in der die Maus vom Menüpunkt ins Panel wechseln kann.
+
+.primary-menu .mega-menu > .sub-menu > li .sub-menu {
+  visibility: inherit;
+}

@@ -17,6 +17,13 @@ body {
   flex: 1;
 }
 
+// Abstand zwischen Inhalt und Footer. Wirkt auf das äußere <main id="main-content"> aus header.php
+// (footer.php schließt es vor dem Footer). Pro Projekt einstellbar: --site-main-padding-bottom (Standard: kein Abstand,
+// damit vollflächige Abschnitte am Seitenende direkt an den Footer grenzen).
+#main-content.site-main {
+  padding-bottom: var(--site-main-padding-bottom, 0);
+}
+
 // Seitentitel (page.php, index.php, template-home.php): Abstand zum Header bzw. zum Hero und den Breadcrumbs darueber.
 // Hero und Breadcrumbs stehen vor <main>, deshalb sitzt der Abstand am Titelblock und nicht am Main-Container
 // (WooCommerce-Seiten nutzen dasselbe <main> und bringen ihren Abstand selbst mit).

@@ -1,8 +1,17 @@
+</main><!-- #main-content: in header.php geöffnet, hier schließen, damit der Footer nicht im <main> steckt -->
+
 <footer class="site-footer">
     <div class="container">
 
-        <div class="site-footer__inner">
+        <?php
+        // ── Newsletter: eigene Zeile über den Spalten (Bereich entfällt, wenn der Widget-Bereich leer ist) ──
+        if (is_active_sidebar('footer-newsletter')) : ?>
+            <div class="site-footer__newsletter">
+                <?php dynamic_sidebar('footer-newsletter'); ?>
+            </div>
+        <?php endif; ?>
 
+        <div class="site-footer__inner">
             <?php
             // ── Logo oder Site-Name ───────────────────────────────────────
             $logo = function_exists('get_field') ? get_field('logo_desktop', 'option') : null;
@@ -14,7 +23,7 @@
                 $logo_dark = null;
             }
             ?>
-            <div class="site-footer__brand">
+            <div class="site-footer__col site-footer__brand">
                 <?php if ( $logo && ! empty( $logo['url'] ) ) : ?>
                     <a href="<?php echo esc_url( home_url('/') ); ?>" class="site-footer__logo-link">
                         <img
@@ -37,21 +46,27 @@
                         <?php bloginfo('name'); ?>
                     </a>
                 <?php endif; ?>
+
+                <?php
+                $tagline = get_bloginfo('description');
+                if ($tagline) : ?>
+                    <p class="site-footer__tagline"><?php echo esc_html($tagline); ?></p>
+                <?php endif; ?>
+
+                <?php
+                // ── Kontakt + Social (ACF-Optionen des Top-Headers) ───────────
+                if (function_exists('ml_footer_contact')) {
+                    ml_footer_contact();
+                }
+                ?>
             </div>
 
             <?php
-            // ── Footer Navigation ─────────────────────────────────────────
-            if ( has_nav_menu('footer') ) :
-                wp_nav_menu(array(
-                    'theme_location' => 'footer',
-                    'menu_class'     => 'footer-nav__list',
-                    'container'      => 'nav',
-                    'container_class'=> 'site-footer__nav footer-nav',
-                    'container_aria_label' => 'Footer Navigation',
-                    'depth'          => 4,
-                    'fallback_cb'    => false,
-                ));
-            endif;
+            // ── Menüspalten: Überschrift = Menüname ───────────────────────────
+            if (function_exists('ml_footer_menu_column')) {
+                ml_footer_menu_column('footer');
+                ml_footer_menu_column('footer-company');
+            }
             ?>
 
         </div><!-- .site-footer__inner -->

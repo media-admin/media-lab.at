@@ -64,6 +64,7 @@ function customtheme_setup() {
     register_nav_menus(array(
         'primary' => __('Primary Menu', 'custom-theme'),
         'footer' => __('Footer Menu', 'custom-theme'),
+        'footer-company' => __('Footer Menu 2', 'custom-theme'),
         'footer-legal' => __('Footer Legal', 'custom-theme'),
     ));
     
@@ -86,6 +87,7 @@ require_once get_template_directory() . '/inc/shortcode-overrides.php';
 $optional_components = array(
     'walker-nav-menu.php',
     'helpers.php',
+    'footer.php',        // Footer: Kontaktblock, Social-Links, Menüspalten, Widget-Bereich
     'woocommerce.php',
     'woocommerce-emails.php',
     'acf-welcome.php',   // ACF-Felder: Welcome Page

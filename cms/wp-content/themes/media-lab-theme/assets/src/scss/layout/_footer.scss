@@ -18,33 +18,204 @@
     padding:    var(--space-2xl) 0 var(--space-md);
     margin-top: auto;
 
-    // ── Oberer Bereich: Logo + Navigation ────────────────────────────────────
+    // Zeilenraster: Überschriften, Menüpunkte, Kontaktzeilen und das Logo (Vielfaches davon)
+    // liegen spaltenübergreifend auf denselben Linien. Pro Projekt überschreibbar (z. B. in :root):
+    //   --footer-row         Zeilenhöhe (Standard 1.75rem)
+    //   --footer-logo-rows   Logo-Höhe in Zeilen (Standard 3)
+    //   --footer-logo-inset  Linker Leerrand im Logo-Bild, wird ausgeglichen, damit das Logo bündig mit dem Text beginnt (Standard 0.5625rem)
+    //   --footer-logo-shift  Feinjustage des Logos nach unten (+) / oben (−), verschiebt das Raster nicht (Standard -0.9375rem)
+
+    // ── Oberer Bereich: Marke, Menüspalten, Newsletter ───────────────────────
+    // Spalten: Marke + Kontakt | Menü (Leistungen) | Menü 2 (Unternehmen) | Newsletter.
+    // Leere Spalten (kein Menü, leerer Widget-Bereich) werden nicht ausgegeben,
+    // das Raster füllt sich automatisch.
 
     &__inner {
-        display:         flex;
-        align-items:     center;
-        justify-content: space-between;
-        gap:             var(--space-xl);
-        padding-bottom:  var(--space-xl);
-        border-bottom:   1px solid var(--color-border);
-        flex-wrap:       wrap;
+        display:               grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap:                   var(--space-xl);
+        align-items:           start;
+        padding-bottom:        var(--space-xl);
+        border-bottom:         1px solid var(--color-border);
 
         @include respond-below('md') {
-            flex-direction: column;
-            align-items:    flex-start;
-            gap:            var(--space-md);
+            grid-template-columns: 1fr;
+            gap:                   var(--space-lg);
         }
     }
 
-    // ── Brand / Logo ──────────────────────────────────────────────────────────
+    &__col {
+        min-width: 0;
+    }
+
+    &__heading {
+        margin:         0;
+        line-height:    var(--footer-row, 1.75rem);
+        font-size:      var(--text-sm);
+        font-weight:    $font-weight-semibold;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color:          var(--color-text);
+    }
+
+    // ── Brand / Logo / Kontakt ────────────────────────────────────────────────
 
     &__brand {
-        flex-shrink: 0;
+        display:        flex;
+        flex-direction: column;
+        align-items:    flex-start;
+        gap:            0;
+    }
+
+    &__tagline {
+        margin:      0;
+        line-height: var(--footer-row, 1.75rem);
+        font-size:   var(--text-sm);
+        color:     var(--color-text-muted);
+    }
+
+    &__contact {
+        display:        flex;
+        flex-direction: column;
+        gap:            0;
+        font-style:     normal;
+    }
+
+    &__contact-item {
+        line-height:     var(--footer-row, 1.75rem);
+        font-size:       var(--text-sm);
+        color:           var(--color-text-muted);
+        text-decoration: none;
+        transition:      color 0.2s ease;
+    }
+
+    // Telefon und E-Mail sind klickbar (tel:/mailto:): hervorgehoben mit Textfarbe, Fettung und roter Unterstreichung.
+    a#{&}__contact-item {
+        width:                   fit-content;
+        color:                   var(--color-text);
+        font-weight:             $font-weight-semibold;
+        text-decoration:         underline;
+        text-decoration-color:   $color-primary;
+        text-decoration-thickness: 2px;
+        text-underline-offset:   0.25em;
+    }
+
+    a#{&}__contact-item:hover,
+    a#{&}__contact-item:focus-visible {
+        color: $color-primary;
+    }
+
+    &__social {
+        display:    flex;
+        flex-wrap:  wrap;
+        gap:        0 $spacing-2;
+        margin:     0;
+        padding:    0;
+        list-style: none;
+        line-height: var(--footer-row, 1.75rem);
+
+        a {
+            font-size:       var(--text-sm);
+            color:           var(--color-text-muted);
+            text-decoration: none;
+            transition:      color 0.2s ease;
+
+            &:hover,
+            &:focus-visible { color: $color-primary; }
+        }
+    }
+
+    // ── Newsletter-Spalte (Widget-Bereich) ────────────────────────────────────
+
+    // ── Newsletter-Zeile (über den Spalten, Widget-Bereich "Footer Newsletter") ─
+    // Aufbau untereinander: 1. Titel, 2. E-Mail-Feld + Button, 3. Einwilligung.
+
+    &__newsletter {
+        margin-bottom:  var(--space-xl);
+        padding-bottom: var(--space-xl);
+        border-bottom:  1px solid var(--color-border);
+
+        .footer-widget > * { max-width: 48rem; }
+
+        // Titel (Widget-Titel h2.site-footer__heading oder Überschrift-Block im Widget):
+        // Zeilenüberschrift, nicht wie die kleinen Spaltenüberschriften
+        .site-footer__heading,
+        .footer-widget > :is(h1, h2, h3, h4, h5, h6) {
+            margin:         0 0 var(--space-md);
+            font-size:      var(--text-3xl);
+            font-weight:    $font-weight-bold;
+            line-height:    1.2;
+            letter-spacing: normal;
+            text-transform: none;
+        }
+
+        .footer-widget p {
+            margin:    0 0 $spacing-2;
+            font-size: var(--text-sm);
+            color:     var(--color-text-muted);
+        }
+
+        // Formular (Fluent Forms): Zeile 1 E-Mail-Feld + Button, Zeile 2 Einwilligung als schlichter Text.
+        // Das Feldlabel bleibt für Screenreader erhalten, der Platzhalter reicht optisch.
+        .fluentform form.frm-fluent-form fieldset {
+            display:               grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap:                   $spacing-2;
+            align-items:           start;
+
+            > .ff-el-group { margin: 0; }
+
+            .ff-el-input--label {
+                position:    absolute;
+                width:       1px;
+                height:      1px;
+                overflow:    hidden;
+                clip-path:   inset(50%);
+                white-space: nowrap;
+            }
+
+            > .ff_submit_btn_wrapper {
+                grid-column: 2;
+                grid-row:    1;
+                margin:      0;
+                text-align:  left;
+            }
+
+            .ff-btn-submit {
+                width:       auto !important;
+                max-width:   none;
+                white-space: nowrap;
+            }
+
+            // Einwilligung: das Feld (Gruppe, die .ff-el-tc enthält) über die volle Breite in Zeile 2
+            > .ff-el-group:has(.ff-el-tc) {
+                grid-column: 1 / -1;
+                grid-row:    2;
+            }
+
+            .ff-el-tc {
+                padding:       0;
+                background:    none;
+                border:        0;
+                border-radius: 0;
+
+                label.ff_tc_label { font-size: var(--text-xs); }
+            }
+
+            @include respond-below('sm') {
+                grid-template-columns: 1fr;
+
+                > .ff_submit_btn_wrapper,
+                > .ff-el-group:has(.ff-el-tc) { grid-column: 1; grid-row: auto; }
+            }
+        }
     }
 
     &__logo-link {
-        display:     inline-block;
+        display:     block;
+        height:      calc(var(--footer-row, 1.75rem) * var(--footer-logo-rows, 3));
         line-height: 0;
+        transform:   translate(calc(-1 * var(--footer-logo-inset, 0.5625rem)), var(--footer-logo-shift, -0.9375rem));
 
         &:focus-visible {
             outline:        2px solid $color-primary;
@@ -53,9 +224,16 @@
         }
     }
 
+    // Feste Höhe statt max-height: SVG-Logos ohne eigene Pixelmaße (nur viewBox) fallen sonst in der
+    // schrumpfenden Link-Box auf Breite 0 zusammen und sind unsichtbar. Mit Höhe ergibt sich die Breite aus dem Seitenverhältnis.
+    // Größe pro Projekt einstellbar über --footer-logo-rows (Vielfaches der Zeilenhöhe, Standard 3).
     &__logo {
-        max-height: 40px;
-        width:      auto;
+        display:         block;
+        height:          100%;
+        width:           auto;
+        max-width:       100%;
+        object-fit:      contain;
+        object-position: left top;
     }
 
     &__site-name {
@@ -95,6 +273,12 @@
 // Footer Navigation
 // =============================================================================
 
+.site-footer__col .footer-nav__list {
+    flex-direction: column;
+    align-items:    flex-start;
+    gap:            0;
+}
+
 .footer-nav {
 
     &__list {
@@ -112,8 +296,9 @@
     }
 
     li {
-        margin:  0;
-        padding: 0;
+        margin:      0;
+        padding:     0;
+        line-height: var(--footer-row, 1.75rem);
 
         &.current-menu-item > a,
         &.current_page_item > a {
@@ -136,6 +321,14 @@
             border-radius:  $radius-sm;
         }
     }
+}
+
+// Zeilenraster der Menüpunkte: layout/_navigation.scss setzt für .footer-nav a ein vertikales Padding
+// (display:flex; padding) – im Footer entfällt es, die Zeilenhöhe kommt allein aus --footer-row.
+.site-footer .footer-nav a {
+    display:     block;
+    padding:     0;
+    line-height: var(--footer-row, 1.75rem);
 }
 
 
