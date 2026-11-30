@@ -1,0 +1,111 @@
+@use '../abstracts' as *;
+
+// =============================================================================
+// Referenzseite (single-project.php)
+// Abschnitte: Kopfbereich · Eckdaten · Inhalt · Galerie · Abschluss
+// =============================================================================
+
+.project-single {
+
+  .project-section { padding-block: var(--space-xl); }
+
+  // ── Kopfbereich ────────────────────────────────────────────────────────────
+  .project-hero {
+    padding-block: var(--space-2xl) var(--space-xl);
+
+    &__eyebrow {
+      margin:         0 0 var(--space-xs);
+      font-size:      var(--text-sm);
+      font-weight:    700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color:          $color-primary;
+    }
+
+    &__title {
+      max-width:   24ch;
+      margin:      0 0 var(--space-md);
+      font-size:   var(--text-hero);
+      line-height: 1.1;
+    }
+
+    &__lead {
+      max-width: 46rem;
+      font-size: var(--text-lg);
+
+      p { margin: 0 0 var(--space-sm); }
+    }
+
+    &--has-image .project-hero__inner {
+      display:     grid;
+      gap:         var(--space-xl);
+      align-items: center;
+
+      @include respond-to('md') { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+    }
+
+    &__media { margin: 0; }
+
+    &__image {
+      display:       block;
+      width:         100%;
+      height:        auto;
+      aspect-ratio:  4 / 3;
+      object-fit:    cover;
+      border-radius: $radius-lg;
+    }
+  }
+
+  // ── Eckdaten ───────────────────────────────────────────────────────────────
+  .project-facts__list {
+    display:               grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap:                   var(--space-md) var(--space-lg);
+    margin:                0;
+    padding-block:         var(--space-md);
+    border-block:          1px solid var(--color-border);
+  }
+
+  .project-facts__item {
+    dt { margin: 0 0 var(--space-xs); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+    dd { margin: 0; }
+    a  { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; &:hover { color: $color-primary; } }
+  }
+
+  // ── Inhalt ─────────────────────────────────────────────────────────────────
+  .project-content {
+    max-width: 56rem;
+
+    h2 { margin: var(--space-2xl) 0 var(--space-md); font-size: var(--text-4xl); line-height: 1.2; }
+    h3 { margin: var(--space-xl) 0 var(--space-xs);  font-size: var(--text-2xl); line-height: 1.25; }
+    > :first-child { margin-top: 0; }
+
+    p, li { line-height: 1.65; }
+  }
+
+  // ── Galerie ────────────────────────────────────────────────────────────────
+  .project-gallery__grid {
+    display:               grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap:                   var(--space-md);
+  }
+
+  .project-gallery__item { margin: 0; }
+
+  .project-gallery__image {
+    display:       block;
+    width:         100%;
+    height:        auto;
+    border-radius: $radius-lg;
+  }
+
+  // ── Abschluss ──────────────────────────────────────────────────────────────
+  .project-closing {
+    margin-top: var(--space-xl);
+    padding-block: var(--space-2xl);
+    background: var(--color-surface);
+
+    &__title { margin: 0 0 var(--space-sm); font-size: var(--text-4xl); line-height: 1.2; }
+    &__text  { max-width: 46rem; margin: 0 0 var(--space-lg); font-size: var(--text-lg); }
+  }
+}

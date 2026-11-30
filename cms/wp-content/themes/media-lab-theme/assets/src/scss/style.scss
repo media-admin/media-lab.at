@@ -69,6 +69,9 @@
 @use 'components/table-of-contents';
 @use 'components/honeypot';
 @use 'components/wishlist';
+@use 'components/referenzen';
+@use 'components/referenzkarte';
+@use 'components/projekt';
 
 // Templates
 @use 'templates/page-builder';
@@ -77,6 +80,7 @@
 @use 'templates/comments';
 @use 'templates/search-results';
 @use 'templates/service';
+@use 'templates/project';
 
 // Utilities
 @use 'utilities/helpers';

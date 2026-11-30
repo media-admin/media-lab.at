@@ -56,6 +56,10 @@ function medialab_project_init() {
     require_once MEDIALAB_PROJECT_PATH . 'inc/custom-post-types.php';
     require_once MEDIALAB_PROJECT_PATH . 'inc/taxonomies.php';
     require_once MEDIALAB_PROJECT_PATH . 'inc/acf-config.php';
+    require_once MEDIALAB_PROJECT_PATH . 'inc/kunden-projekte.php';
+    require_once MEDIALAB_PROJECT_PATH . 'inc/projektseite.php';
+    require_once MEDIALAB_PROJECT_PATH . 'inc/referenzen-seite.php';
+    require_once MEDIALAB_PROJECT_PATH . 'inc/referenzkarte.php';
     require_once MEDIALAB_PROJECT_PATH . 'inc/currency.php';
     require_once MEDIALAB_PROJECT_PATH . 'inc/credits.php';
 }
