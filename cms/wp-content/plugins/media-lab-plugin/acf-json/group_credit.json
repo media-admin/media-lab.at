@@ -1,0 +1,125 @@
+{
+    "key": "group_credit",
+    "title": "Bildnachweis Details",
+    "fields": [
+        {
+            "key": "field_credit_author",
+            "label": "Urheber",
+            "name": "credit_author",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Name des Urhebers bzw. der Urheberin, z. B. Pablo Stanley. Bei CC BY ist die Nennung Pflicht.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "allow_in_bindings": 0,
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_credit_source",
+            "label": "Quelle",
+            "name": "credit_source",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Anbieter oder Fundort, z. B. The Noun Project, openpeeps.com.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "allow_in_bindings": 0,
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_credit_source_url",
+            "label": "Link zur Quelle",
+            "name": "credit_source_url",
+            "aria-label": "",
+            "type": "url",
+            "instructions": "Optional: Seite des Icons bzw. der Sammlung.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "allow_in_bindings": 0,
+            "placeholder": "https://"
+        },
+        {
+            "key": "field_credit_license",
+            "label": "Lizenz",
+            "name": "credit_license",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "z. B. CC BY 3.0, CC0 1.0, Commercial License.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "allow_in_bindings": 0,
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_credit_license_url",
+            "label": "Link zur Lizenz",
+            "name": "credit_license_url",
+            "aria-label": "",
+            "type": "url",
+            "instructions": "Optional: Lizenztext.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "allow_in_bindings": 0,
+            "placeholder": "https://"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "ml_credit"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": [],
+    "active": true,
+    "description": "Urheber, Quelle und Lizenz für das Bildverzeichnis (Ausgabe per Shortcode [ml_credits]).",
+    "show_in_rest": 0,
+    "display_title": "",
+    "modified": 1795000000
+}
