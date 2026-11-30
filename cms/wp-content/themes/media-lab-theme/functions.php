@@ -90,6 +90,7 @@ $optional_components = array(
     'footer.php',        // Footer: Kontaktblock, Social-Links, Menüspalten, Widget-Bereich
     'woocommerce.php',
     'woocommerce-emails.php',
+    'service.php',
     'acf-welcome.php',   // ACF-Felder: Welcome Page
     'welcome-mode.php',  // Weiterleitung: Welcome Mode (auskommentieren zum Deaktivieren)
 );

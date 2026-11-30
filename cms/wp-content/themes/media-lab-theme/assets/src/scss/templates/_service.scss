@@ -1,0 +1,511 @@
+@use '../abstracts' as *;
+
+// Maximale Breite aller Textbereiche (Überschriften, Einleitungen, Inhalt, Hinweise, Ablauf, FAQ, Abschluss).
+// none = volle Container-Breite (bündig mit Kopfbereich und Preiskarten); z. B. 72rem zum Begrenzen.
+$service-measure: none !default;
+
+// =============================================================================
+// Leistungsseite (single-service.php)
+// Abschnitte: Kopfbereich · Editor-Inhalt · Preiskarten · Ablauf · FAQ · Abschluss
+// Nur Design-Tokens (--space-*, --text-*, --color-*), Dark Mode über Variablen.
+// =============================================================================
+
+.service {
+
+  // ── Gemeinsame Abschnitte ──────────────────────────────────────────────────
+  .service-section {
+    padding-block: var(--space-2xl);
+
+    &__title {
+      margin:      0 0 var(--space-md);
+      font-size:   var(--text-4xl);
+      line-height: 1.2;
+    }
+
+    &__lead {
+      max-width:   $service-measure;
+      margin:      0 0 var(--space-xl);
+      font-size:   var(--text-lg);
+      color:       var(--color-text-muted);
+    }
+  }
+
+  .service-note {
+    max-width:  $service-measure;
+    margin-top: var(--space-xl);
+    font-size:  var(--text-sm);
+    color:      var(--color-text-muted);
+
+    > :first-child { margin-top: 0; }
+    > :last-child  { margin-bottom: 0; }
+  }
+
+  // ── Kopfbereich ────────────────────────────────────────────────────────────
+  .service-hero {
+    padding-block: var(--space-2xl) var(--space-xl);
+
+    &__eyebrow {
+      margin:         0 0 var(--space-xs);
+      font-size:      var(--text-sm);
+      font-weight:    700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color:          $color-primary;
+    }
+
+    &__title {
+      max-width:   $service-measure;
+      margin:      0 0 var(--space-md);
+      font-size:   var(--text-hero);
+      line-height: 1.1;
+    }
+
+    &__lead {
+      max-width:   $service-measure;
+      font-size:   var(--text-lg);
+
+      p { margin: 0 0 var(--space-sm); }
+    }
+
+    &__actions { margin-top: var(--space-lg); }
+
+    // Mit Bild: Text links, Bild rechts (ab md), darunter gestapelt
+    &--has-image .service-hero__inner {
+      display:     grid;
+      gap:         var(--space-xl);
+      align-items: center;
+
+      @include respond-to('md') { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+    }
+
+    &__media { margin: 0; }
+
+    &__image {
+      display:       block;
+      width:         100%;
+      height:        auto;
+      aspect-ratio:  4 / 3;
+      object-fit:    cover;
+      border-radius: $radius-lg;
+    }
+  }
+
+  // ── Editor-Inhalt ──────────────────────────────────────────────────────────
+  .service-section--content {
+    padding-block: var(--space-xl);
+  }
+
+  .service-content {
+    max-width: $service-measure;
+
+    h2 { margin: var(--space-2xl) 0 var(--space-md); font-size: var(--text-4xl); line-height: 1.2; }
+    h3 { margin: var(--space-xl) 0 var(--space-xs);  font-size: var(--text-2xl); line-height: 1.25; }
+    > :first-child { margin-top: 0; }
+
+    p, li { line-height: 1.65; }
+    ul    { padding-left: 1.25em; }
+  }
+
+  // ── Preiskarten ────────────────────────────────────────────────────────────
+  .service-prices__grid {
+    display:               grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+    gap:                   var(--space-lg);
+    align-items:           stretch;
+  }
+
+  .service-price {
+    display:        flex;
+    flex-direction: column;
+    padding:        var(--space-xl);
+    background:     var(--color-card-bg);
+    border:         2px solid var(--color-border);
+    border-radius:  $radius-lg;
+
+    &--featured { border-color: $color-primary; }
+
+    &__title { margin: 0; font-size: var(--text-2xl); }
+
+    &__claim {
+      margin:    var(--space-xs) 0 var(--space-md);
+      color:     var(--color-text-muted);
+    }
+
+    &__text {
+      margin:    var(--space-xs) 0 var(--space-md);
+      font-size: var(--text-sm);
+      line-height: 1.6;
+    }
+
+    // Folgt auf einen Claim, rückt der Text näher heran
+    &__claim + &__text { margin-top: calc(-1 * var(--space-xs)); }
+
+    &__price {
+      display:     flex;
+      flex-wrap:   wrap;
+      align-items: baseline;
+      gap:         0.35em;
+      margin:      0 0 var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom:  1px solid var(--color-border);
+    }
+
+    &__prefix,
+    &__suffix { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+    &__amount {
+      font-size:   var(--text-3xl);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    &__features {
+      display:        flex;
+      flex-direction: column;
+      gap:            var(--space-xs);
+      margin:         0 0 var(--space-lg);
+      padding:        0;
+      list-style:     none;
+      font-size:      var(--text-sm);
+
+      li {
+        position:     relative;
+        padding-left: 1.5em;
+        line-height:  1.5;
+
+        &::before {
+          content:    '';
+          position:   absolute;
+          left:       0;
+          top:        0.45em;
+          width:      0.9em;
+          height:     0.5em;
+          border-left:   2px solid $color-primary;
+          border-bottom: 2px solid $color-primary;
+          transform:  rotate(-45deg) scale(0.85);
+          transform-origin: left top;
+        }
+      }
+    }
+
+    &__footer { margin-top: auto; }
+
+    // Outline-Button: Text in Textfarbe, damit er auch im Dark Mode lesbar bleibt
+    .btn--outline {
+      color:        var(--color-text);
+      border-color: $color-primary;
+
+      &:hover,
+      &:focus-visible {
+        background:   $color-primary;
+        border-color: $color-primary;
+        color:        $color-white;
+      }
+    }
+  }
+
+  // ── Info-Karten (Inhalt nach den Preisen: jede H3 = eine Karte) ─────────────
+  .service-content--intro { margin-bottom: var(--space-lg); }
+
+  .service-infos {
+    display:               grid;
+    grid-template-columns: 1fr;
+    gap:                   var(--space-md);
+    counter-reset:         service-info;
+
+    @include respond-to('md') { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .service-info {
+    position:         relative;
+    counter-increment: service-info;
+    padding:          var(--space-lg);
+    padding-top:      calc(var(--space-lg) + var(--space-sm));
+    background:       var(--color-card-bg);
+    border:           1px solid var(--color-border);
+    border-radius:    $radius-lg;
+    overflow:         hidden;
+
+    // Akzentlinie oben
+    &::before {
+      content:    '';
+      position:   absolute;
+      inset:      0 0 auto 0;
+      height:     3px;
+      background: $color-primary;
+    }
+
+    // Laufnummer
+    &__title::before {
+      content:        counter(service-info, decimal-leading-zero);
+      display:        block;
+      margin-bottom:  var(--space-xs);
+      font-size:      var(--text-xs);
+      font-weight:    700;
+      letter-spacing: 0.08em;
+      color:          $color-primary;
+    }
+
+    &__title { margin: 0 0 var(--space-sm); font-size: var(--text-xl); line-height: 1.25; }
+
+    &__body {
+      color: var(--color-text-muted);
+
+      > :first-child { margin-top: 0; }
+      > :last-child  { margin-bottom: 0; }
+      p, li { line-height: 1.6; font-size: var(--text-sm); }
+    }
+  }
+
+  // ── Ablauf ─────────────────────────────────────────────────────────────────
+  .service-process__list {
+    display:       grid;
+    gap:           var(--space-lg);
+    max-width:     $service-measure;
+    margin:        var(--space-xl) 0 0;
+    padding:       0;
+    list-style:    none;
+    counter-reset: service-step;
+  }
+
+  // Zeitleiste: Nummer links, Titel und Text rechts – funktioniert für beliebig viele Schritte
+  .service-process__step {
+    display:               grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap:            var(--space-md);
+    counter-increment:     service-step;
+
+    &::before {
+      content:         counter(service-step);
+      grid-row:        1 / span 2;
+      display:         flex;
+      align-items:     center;
+      justify-content: center;
+      width:           2.25rem;
+      height:          2.25rem;
+      border-radius:   $radius-full;
+      background:      $color-primary;
+      color:           $color-white;
+      font-weight:     700;
+      font-size:       var(--text-sm);
+    }
+  }
+
+  .service-process__title { grid-column: 2; margin: 0 0 var(--space-xs); font-size: var(--text-xl); }
+  .service-process__text  { grid-column: 2; margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); line-height: 1.6; }
+
+  // ── Referenzen (CPT project) ───────────────────────────────────────────────
+  .service-refs__grid {
+    display:               grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap:                   var(--space-lg);
+    margin-top:            var(--space-lg);
+  }
+
+  .service-ref {
+    display:        flex;
+    flex-direction: column;
+    overflow:       hidden;
+    background:     var(--color-card-bg);
+    border:         1px solid var(--color-border);
+    border-radius:  $radius-lg;
+
+    &__image {
+      display:      block;
+      width:        100%;
+      height:       auto;
+      aspect-ratio: 4 / 3;
+      object-fit:   cover;
+    }
+
+    &__body   { padding: var(--space-lg); }
+    &__client { margin: 0 0 var(--space-xs); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: $color-primary; }
+    &__title  { margin: 0; font-size: var(--text-xl); line-height: 1.25; a { color: inherit; text-decoration: none; &:hover { color: $color-primary; } } }
+    &__text   { margin: var(--space-xs) 0 0; font-size: var(--text-sm); color: var(--color-text-muted); line-height: 1.6; }
+  }
+
+  // ── Kundenstimmen (CPT testimonial) ────────────────────────────────────────
+  .service-quotes__grid {
+    display:               grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap:                   var(--space-lg);
+    margin-top:            var(--space-lg);
+  }
+
+  .service-quote {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-md);
+    margin:         0;
+    padding:        var(--space-xl);
+    background:     var(--color-card-bg);
+    border:         1px solid var(--color-border);
+    border-left:    4px solid $color-primary;
+    border-radius:  $radius-lg;
+
+    &__text {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size:   var(--text-lg);
+      line-height: 1.6;
+
+      p { margin: 0; }
+    }
+
+    &__author {
+      display:     flex;
+      flex-wrap:   wrap;
+      align-items: center;
+      gap:         0 var(--space-sm);
+      margin-top:  auto;
+      font-size:   var(--text-sm);
+    }
+
+    &__avatar { width: 3rem; height: 3rem; border-radius: $radius-full; object-fit: cover; }
+    &__name   { font-weight: 700; }
+    &__role   { flex-basis: 100%; color: var(--color-text-muted); }
+  }
+
+  // ── FAQ (native <details>) ─────────────────────────────────────────────────
+  .service-faq__list {
+    max-width: $service-measure;
+    margin-top: var(--space-lg);
+  }
+
+  .service-faq__item {
+    border-bottom: 1px solid var(--color-border);
+
+    &[open] .service-faq__question::after { transform: rotate(-135deg); }
+  }
+
+  .service-faq__question {
+    display:         flex;
+    align-items:     center;
+    justify-content: space-between;
+    gap:             var(--space-md);
+    padding:         var(--space-md) 0;
+    font-size:       var(--text-lg);
+    font-weight:     600;
+    cursor:          pointer;
+    list-style:      none;
+
+    &::-webkit-details-marker { display: none; }
+
+    &::after {
+      content:      '';
+      flex:         0 0 auto;
+      width:        0.6em;
+      height:       0.6em;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform:    rotate(45deg);
+      transition:   transform 0.2s ease;
+    }
+
+    &:focus-visible { outline: 2px solid $color-primary; outline-offset: 2px; }
+  }
+
+  .service-faq__answer {
+    padding-bottom: var(--space-md);
+    line-height:    1.65;
+
+    > :first-child { margin-top: 0; }
+    > :last-child  { margin-bottom: 0; }
+  }
+
+  // ── Abschluss ──────────────────────────────────────────────────────────────
+  .service-closing {
+    margin-top: var(--space-xl);
+    background: var(--color-surface);
+
+    &__title { margin: 0 0 var(--space-sm); font-size: var(--text-4xl); line-height: 1.2; max-width: $service-measure; }
+    &__text  { max-width: $service-measure; margin: 0 0 var(--space-lg); font-size: var(--text-lg); }
+  }
+}
+
+// =============================================================================
+// Leistungen-Übersicht (archive-service.php, /leistungen/)
+// Gruppen als Abschnitte, darunter Karten im Raster.
+// =============================================================================
+
+.service-archive {
+
+  .service-archive__header { padding-block: var(--space-2xl) var(--space-lg); }
+
+  .service-archive__title {
+    margin:      0;
+    font-size:   var(--text-hero);
+    line-height: 1.1;
+  }
+
+  .service-archive__group { padding-block: var(--space-lg); }
+
+  .service-archive__group-title {
+    margin:         0 0 var(--space-md);
+    font-size:      var(--text-sm);
+    font-weight:    700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color:          $color-primary;
+  }
+
+  .service-archive__grid {
+    display:               grid;
+    grid-template-columns: 1fr;
+    gap:                   var(--space-md);
+
+    @include respond-to('md') { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .service-tile {
+    position:        relative;
+    display:         flex;
+    flex-direction:  column;
+    overflow:        hidden;
+    color:           var(--color-text);
+    text-decoration: none;
+    background:      var(--color-card-bg);
+    border:          1px solid var(--color-border);
+    border-radius:   $radius-lg;
+    transition:      border-color 0.2s ease, transform 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $color-primary;
+      transform:    translateY(-2px);
+    }
+
+    &:focus-visible { outline: 2px solid $color-primary; outline-offset: 3px; }
+
+    &__media { display: block; }
+
+    &__image {
+      display:      block;
+      width:        100%;
+      height:       auto;
+      aspect-ratio: 16 / 10;
+      object-fit:   cover;
+    }
+
+    &__body {
+      display:        flex;
+      flex:           1;
+      flex-direction: column;
+      gap:            var(--space-sm);
+      padding:        var(--space-lg);
+    }
+
+    &__title { font-size: var(--text-2xl); font-weight: 700; line-height: 1.25; }
+
+    &__text { font-size: var(--text-sm); line-height: 1.6; color: var(--color-text-muted); }
+
+    &__more {
+      margin-top:  auto;
+      padding-top: var(--space-sm);
+      font-size:   var(--text-sm);
+      font-weight: 700;
+      color:       $color-primary;
+    }
+  }
+}

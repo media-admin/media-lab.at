@@ -1,0 +1,484 @@
+{
+    "key": "group_service_page",
+    "title": "Leistungsseite (Aufbau)",
+    "fields": [
+        {
+            "key": "field_svp_tab_hero",
+            "label": "Kopfbereich",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_svp_hero_headline",
+            "label": "Überschrift (H1)",
+            "name": "hero_headline",
+            "type": "text",
+            "instructions": "Sichtbare Hauptüberschrift. Leer = Titel der Leistung. Der Titel selbst erscheint als kleines Label darüber.",
+            "placeholder": "Ihr Unternehmen hat sich weiterentwickelt. …",
+            "default_value": "",
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_svp_cta_label",
+            "label": "Button-Text",
+            "name": "cta_label",
+            "type": "text",
+            "instructions": "Für Kopfbereich, Preiskarten und Abschluss. Leer = „Projekt besprechen“.",
+            "placeholder": "Website-Projekt besprechen",
+            "default_value": "",
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_svp_cta_link",
+            "label": "Button-Ziel",
+            "name": "cta_link",
+            "type": "link",
+            "instructions": "Leer = /kontakt/.",
+            "return_format": "array",
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_svp_hero_image",
+            "label": "Bild",
+            "name": "hero_image",
+            "type": "image",
+            "instructions": "Optional, erscheint rechts neben Überschrift und Einleitung (Querformat, mindestens 1200 × 900 px). Alternativtext in der Mediathek pflegen; leer lassen, wenn das Bild rein dekorativ ist.",
+            "return_format": "id",
+            "preview_size": "medium",
+            "library": "all",
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_svp_tab_prices",
+            "label": "Preise",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_svp_price_heading",
+            "label": "Überschrift",
+            "name": "price_heading",
+            "type": "text",
+            "instructions": "",
+            "placeholder": "Die passende Grundlage für Ihren nächsten Schritt",
+            "default_value": "",
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_svp_price_lead",
+            "label": "Einleitung",
+            "name": "price_lead",
+            "type": "textarea",
+            "instructions": "Optional, ein bis zwei Sätze.",
+            "rows": 3,
+            "new_lines": ""
+        },
+        {
+            "key": "field_svp_price_cards",
+            "label": "Preiskarten",
+            "name": "price_cards",
+            "type": "repeater",
+            "instructions": "",
+            "layout": "block",
+            "button_label": "Karte hinzufügen",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_svp_pc_title",
+            "sub_fields": [
+                {
+                    "key": "field_svp_pc_title",
+                    "label": "Titel",
+                    "name": "title",
+                    "type": "text",
+                    "instructions": "",
+                    "placeholder": "Onepager & Landingpage",
+                    "default_value": "",
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_svp_pc_claim",
+                    "label": "Claim",
+                    "name": "claim",
+                    "type": "text",
+                    "instructions": "",
+                    "placeholder": "Ein klarer Fokus. Ein überzeugender Auftritt.",
+                    "default_value": "",
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_svp_pc_desc",
+                    "label": "Beschreibung",
+                    "name": "description",
+                    "type": "textarea",
+                    "instructions": "Optional, ein bis zwei Sätze unter dem Claim.",
+                    "rows": 3,
+                    "new_lines": ""
+                },
+                {
+                    "key": "field_svp_pc_prefix",
+                    "label": "Vor dem Preis",
+                    "name": "price_prefix",
+                    "type": "text",
+                    "instructions": "",
+                    "placeholder": "Ab",
+                    "default_value": "",
+                    "wrapper": {
+                        "width": "20",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_svp_pc_amount",
+                    "label": "Preis / Angabe",
+                    "name": "price_amount",
+                    "type": "text",
+                    "instructions": "Schreibweise: EUR 1.500,-  oder: Individuell kalkuliert",
+                    "placeholder": "EUR 1.500,-",
+                    "default_value": "",
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_svp_pc_suffix",
+                    "label": "Nach dem Preis",
+                    "name": "price_suffix",
+                    "type": "text",
+                    "instructions": "",
+                    "placeholder": "netto",
+                    "default_value": "",
+                    "wrapper": {
+                        "width": "20",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_svp_pc_featured",
+                    "label": "Hervorheben",
+                    "name": "featured",
+                    "type": "true_false",
+                    "ui": 1,
+                    "default_value": 0,
+                    "wrapper": {
+                        "width": "20",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_svp_pc_features",
+                    "label": "Leistungen",
+                    "name": "features",
+                    "type": "textarea",
+                    "instructions": "Eine Leistung pro Zeile.",
+                    "rows": 8,
+                    "new_lines": ""
+                }
+            ]
+        },
+        {
+            "key": "field_svp_price_note",
+            "label": "Hinweis unter den Karten",
+            "name": "price_note",
+            "type": "wysiwyg",
+            "instructions": "Zum Beispiel „Alle Preise verstehen sich netto …“ und „Nach Bedarf erweiterbar: …“.",
+            "tabs": "all",
+            "toolbar": "basic",
+            "media_upload": 0,
+            "delay": 0
+        },
+        {
+            "key": "field_svp_after_price",
+            "label": "Inhalt nach den Preisen",
+            "name": "after_price_content",
+            "type": "wysiwyg",
+            "instructions": "Optional, zum Beispiel „Projekt, Betrieb und Drittanbieter“ mit Überschrift (H2) und Zwischenüberschriften (H3).",
+            "tabs": "all",
+            "toolbar": "full",
+            "media_upload": 0,
+            "delay": 0
+        },
+        {
+            "key": "field_svp_tab_process",
+            "label": "Ablauf",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_svp_process_heading",
+            "label": "Überschrift",
+            "name": "process_heading",
+            "type": "text",
+            "instructions": "",
+            "placeholder": "Ein klarer Ablauf. Von Anfang an.",
+            "default_value": "",
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_svp_process_steps",
+            "label": "Schritte",
+            "name": "process_steps",
+            "type": "repeater",
+            "instructions": "",
+            "layout": "block",
+            "button_label": "Schritt hinzufügen",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_svp_ps_title",
+            "sub_fields": [
+                {
+                    "key": "field_svp_ps_title",
+                    "label": "Titel",
+                    "name": "title",
+                    "type": "text",
+                    "instructions": "",
+                    "placeholder": "Ziele klären",
+                    "default_value": "",
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    }
+                },
+                {
+                    "key": "field_svp_ps_text",
+                    "label": "Text",
+                    "name": "text",
+                    "type": "textarea",
+                    "instructions": "",
+                    "rows": 4,
+                    "new_lines": ""
+                }
+            ]
+        },
+        {
+            "key": "field_svp_process_note",
+            "label": "Hinweis unter dem Ablauf",
+            "name": "process_note",
+            "type": "wysiwyg",
+            "instructions": "Zum Beispiel die Zahlungsregel.",
+            "tabs": "all",
+            "toolbar": "basic",
+            "media_upload": 0,
+            "delay": 0
+        },
+        {
+            "key": "field_svp_tab_extra",
+            "label": "Weiterer Inhalt",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_svp_extra_content",
+            "label": "Inhalt nach dem Ablauf",
+            "name": "extra_content",
+            "type": "wysiwyg",
+            "instructions": "Zum Beispiel der Hosting-Absatz mit Überschrift (H2).",
+            "tabs": "all",
+            "toolbar": "full",
+            "media_upload": 0,
+            "delay": 0
+        },
+        {
+            "key": "field_svp_tab_refs",
+            "label": "Referenzen",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_svp_refs_heading",
+            "label": "Überschrift",
+            "name": "refs_heading",
+            "type": "text",
+            "instructions": "",
+            "placeholder": "Ausgewählte Projekte",
+            "default_value": ""
+        },
+        {
+            "key": "field_svp_refs_categories",
+            "label": "Projekt-Kategorien",
+            "name": "refs_categories",
+            "type": "taxonomy",
+            "instructions": "Aus dem Bereich „Projekte“. Leer = Kategorie mit demselben Slug wie diese Leistung. Ohne passende Projekte wird der Abschnitt nicht angezeigt.",
+            "taxonomy": "project_category",
+            "field_type": "checkbox",
+            "add_term": 0,
+            "save_terms": 0,
+            "load_terms": 0,
+            "return_format": "id",
+            "multiple": 0,
+            "allow_null": 0,
+            "bidirectional": 0,
+            "bidirectional_target": []
+        },
+        {
+            "key": "field_svp_tab_testimonials",
+            "label": "Kundenstimmen",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_svp_testimonials_heading",
+            "label": "Überschrift",
+            "name": "testimonials_heading",
+            "type": "text",
+            "instructions": "",
+            "placeholder": "Das sagen unsere Kundinnen und Kunden",
+            "default_value": ""
+        },
+        {
+            "key": "field_svp_testimonials_categories",
+            "label": "Kategorien der Kundenstimmen",
+            "name": "testimonials_categories",
+            "type": "taxonomy",
+            "instructions": "Aus dem Bereich „Testimonials“. Leer = Kategorie mit demselben Slug wie diese Leistung. Ohne passende Einträge wird der Abschnitt nicht angezeigt.",
+            "taxonomy": "testimonial_category",
+            "field_type": "checkbox",
+            "add_term": 0,
+            "save_terms": 0,
+            "load_terms": 0,
+            "return_format": "id",
+            "multiple": 0,
+            "allow_null": 0,
+            "bidirectional": 0,
+            "bidirectional_target": []
+        },
+        {
+            "key": "field_svp_tab_faq",
+            "label": "FAQ",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_svp_faq_heading",
+            "label": "Überschrift",
+            "name": "faq_heading",
+            "type": "text",
+            "instructions": "",
+            "placeholder": "Häufige Fragen",
+            "default_value": "",
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_svp_faq_categories",
+            "label": "FAQ-Kategorien",
+            "name": "faq_categories",
+            "type": "taxonomy",
+            "instructions": "Welche Fragen aus dem Bereich „FAQ“ sollen erscheinen? Mehrfachauswahl, zum Beispiel die Kategorie dieser Leistung und eine gemeinsame Kategorie. Leer = Kategorie mit demselben Slug wie diese Leistung. Reihenfolge laut Feld „Anzeigereihenfolge“ der Fragen.",
+            "taxonomy": "faq_category",
+            "field_type": "checkbox",
+            "add_term": 0,
+            "save_terms": 0,
+            "load_terms": 0,
+            "return_format": "id",
+            "multiple": 0,
+            "allow_null": 0,
+            "bidirectional": 0,
+            "bidirectional_target": []
+        },
+        {
+            "key": "field_svp_tab_closing",
+            "label": "Abschluss",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_svp_closing_title",
+            "label": "Überschrift",
+            "name": "closing_title",
+            "type": "text",
+            "instructions": "",
+            "placeholder": "Bereit für einen Webauftritt, der zu Ihrem Unternehmen passt?",
+            "default_value": "",
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            }
+        },
+        {
+            "key": "field_svp_closing_text",
+            "label": "Text",
+            "name": "closing_text",
+            "type": "textarea",
+            "instructions": "",
+            "rows": 3,
+            "new_lines": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "service"
+            }
+        ]
+    ],
+    "menu_order": 10,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": [],
+    "active": true,
+    "description": "Felder für single-service.php",
+    "show_in_rest": 0,
+    "modified": 1795888984
+}

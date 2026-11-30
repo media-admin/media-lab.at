@@ -130,21 +130,61 @@ function agency_core_register_testimonials_cpt() {
         'not_found_in_trash' => __('Keine Testimonials im Papierkorb gefunden', 'agency-core'),
     );
     
+    // Testimonials haben keine eigene Seite und keine eigene URL (Entscheidung 29.11.2026):
+    // Sie erscheinen nur als Teile anderer Seiten (z. B. Leistungsseiten, Startseite).
     $args = array(
         'labels' => $labels,
-        'public' => true,
+        'public' => false,
+        'publicly_queryable' => false,
+        'exclude_from_search' => true,
+        'show_ui' => true,
+        'show_in_menu' => true,
+        'show_in_nav_menus' => false,
         'has_archive' => false,
         'show_in_rest' => true,
         'supports' => array('title', 'editor', 'thumbnail', 'page-attributes'),
         'menu_icon' => 'dashicons-testimonial',
         'menu_position' => 22,
-        'rewrite' => array('slug' => 'testimonials'),
+        'rewrite' => false,
         'capability_type' => 'post',
+        'taxonomies' => array('testimonial_category'),
     );
     
     register_post_type('testimonial', $args);
 }
 add_action('init', 'agency_core_register_testimonials_cpt');
+
+
+/**
+ * Register Testimonial Categories
+ * (Zuordnung von Kundenstimmen, z. B. zu Leistungsseiten)
+ */
+function agency_core_register_testimonial_categories() {
+    $labels = array(
+        'name' => __('Testimonial Kategorien', 'agency-core'),
+        'singular_name' => __('Testimonial Kategorie', 'agency-core'),
+        'search_items' => __('Kategorien durchsuchen', 'agency-core'),
+        'all_items' => __('Alle Kategorien', 'agency-core'),
+        'parent_item' => __('Übergeordnete Kategorie', 'agency-core'),
+        'parent_item_colon' => __('Übergeordnete Kategorie:', 'agency-core'),
+        'edit_item' => __('Kategorie bearbeiten', 'agency-core'),
+        'update_item' => __('Kategorie aktualisieren', 'agency-core'),
+        'add_new_item' => __('Neue Kategorie hinzufügen', 'agency-core'),
+        'new_item_name' => __('Neuer Kategorie-Name', 'agency-core'),
+        'menu_name' => __('Kategorien', 'agency-core'),
+    );
+
+    register_taxonomy('testimonial_category', array('testimonial'), array(
+        'labels' => $labels,
+        'hierarchical' => true,
+        'public' => false,
+        'show_ui' => true,
+        'show_in_nav_menus' => false,
+        'show_in_rest' => true,
+        'show_admin_column' => true,
+    ));
+}
+add_action('init', 'agency_core_register_testimonial_categories');
 
 
 /**
