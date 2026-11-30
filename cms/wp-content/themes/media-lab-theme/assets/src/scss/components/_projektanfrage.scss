@@ -1,0 +1,469 @@
+@use '../abstracts' as *;
+
+// =============================================================================
+// Projektanfrage (Fluent Forms) + Inhaltsblöcke der Kontaktseite
+// =============================================================================
+//
+// Gilt für alle Fluent Forms der Website (Selektor form.frm-fluent-form), nicht
+// nur für die Projektanfrage, damit Newsletter-Anmeldung und weitere Formulare
+// gleich aussehen. Optik und Verhalten entsprechen components/_contact-form-7.scss.
+//
+// Einbinden in style.scss, direkt nach contact-form-7:
+//     @use 'components/projektanfrage';
+//
+// Dark Mode läuft über die vorhandenen CSS Custom Properties.
+// =============================================================================
+
+// ── Projektwerte für Theme-Variablen (media-lab.at) ───────────────────────────
+// Die Variablen selbst und ihre Standardwerte stehen im Theme (base/_global.scss, layout/_footer.scss).
+:root {
+    --site-main-padding-bottom: #{$spacing-10};   // Abstand Inhalt → Footer
+    --footer-logo-rows:         3;                // Logo im Footer: Höhe in Zeilen (3 × 1,75 rem = 84 px)
+}
+
+// ── Formular ──────────────────────────────────────────────────────────────────
+
+// Fluent-Forms-Tokens auf die Theme-Farben umbiegen (Standard: Blau #1a7efb).
+// --fluentform-primary färbt u. a. das Info-Icon am Label (.ff-el-tooltip svg).
+.fluentform {
+    --fluentform-primary:      #{$color-primary};
+    --fluentform-danger:       #{$color-error};
+    --fluentform-border-color: var(--color-border);
+    --fluentform-border-radius: #{$radius-md};
+}
+
+.fluentform form.frm-fluent-form {
+
+    // Abstand zwischen den Feldgruppen
+    .ff-el-group {
+        margin-bottom: $spacing-3;
+    }
+
+    // Zeilen-Container (2- bzw. 3-spaltig) mit angenehmem Spaltenabstand
+    .ff-t-container {
+        gap: $spacing-3;
+    }
+
+    // ── Labels ───────────────────────────────────────────────────────────────
+
+    // Label und Info-Icon (.ff-el-tooltip) stehen in einer Zeile
+    .ff-el-input--label {
+        display:        flex;
+        align-items:    center;
+        gap:            4px;
+        margin-bottom:  $spacing-1;
+
+        label {
+            display:     inline-block;
+            margin:      0;
+            font-size:   $font-size-sm;
+            font-weight: $font-weight-semibold;
+            color:       var(--color-text);
+        }
+    }
+
+    .ff-el-tooltip {
+        display:     inline-flex;
+        margin:      0;
+        line-height: 1;
+
+        svg {
+            width:  14px;
+            height: 14px;
+            fill:   $color-primary;
+        }
+    }
+
+    .ff-el-is-required.asterisk-right label::after,
+    .ff-el-is-required.asterisk-left label::before {
+        color: $color-primary;
+    }
+
+    // ── Textfelder, Textarea, Select ─────────────────────────────────────────
+
+    .ff-el-form-control {
+        width:         100%;
+        padding:       0 $spacing-3;
+        border:        2px solid var(--color-border);
+        border-radius: $radius-md;
+        background:    var(--color-input-bg);
+        color:         var(--color-text);
+        font-family:   inherit;
+        font-size:     $font-size-base;
+        line-height:   1.5;
+        box-shadow:    none;
+        transition:    border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+
+        &::placeholder {
+            color:   var(--color-text-muted);
+            opacity: 0.7;
+        }
+
+        &:hover:not(:focus):not(:disabled) {
+            border-color: var(--color-text-muted);
+        }
+
+        &:focus {
+            outline:      none;
+            border-color: $color-primary;
+            background:   var(--color-input-bg);
+            color:        var(--color-text);
+            box-shadow:   0 0 0 4px rgba($color-primary, 0.12);
+        }
+    }
+
+    input.ff-el-form-control,
+    select.ff-el-form-control {
+        height: 48px;
+    }
+
+    textarea.ff-el-form-control {
+        min-height: 96px;
+        padding:    $spacing-2 $spacing-3;
+        resize:     vertical;
+    }
+
+    select.ff-el-form-control {
+        cursor:              pointer;
+        padding-right:       $spacing-6;
+        line-height:         46px;           // Text mittig in der 48px-Box (Rahmen abgezogen)
+        appearance:          none;
+        background-image:    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23999' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+        background-repeat:   no-repeat;
+        background-position: right $spacing-3 center;
+        background-size:     12px 8px;
+
+        option { background: var(--color-card-bg); color: var(--color-text); }
+    }
+
+    // ── Checkboxen und Radiobuttons ──────────────────────────────────────────
+
+    .ff-el-form-check {
+        margin:  0 0 $spacing-1;
+        padding: 0;
+
+        &:last-child { margin-bottom: 0; }
+    }
+
+    .ff-el-form-check-label {
+        display:     flex;
+        align-items: flex-start;
+        gap:         $spacing-1;
+        margin:      0;
+        font-size:   $font-size-sm;
+        font-weight: $font-weight-normal;
+        line-height: 1.5;
+        color:       var(--color-text);
+        cursor:      pointer;
+    }
+
+    // Projektart: 3 Spalten ab md, darunter untereinander
+    .ff_list_3col .ff-el-input--content,
+    .ff_list_2col .ff-el-input--content {
+        display:               grid;
+        grid-template-columns: 1fr;
+        gap:                   $spacing-1 $spacing-3;
+    }
+
+    .ff_list_3col .ff-el-form-check,
+    .ff_list_2col .ff-el-form-check {
+        width:  auto;
+        float:  none;
+        margin: 0;
+    }
+
+    @media (min-width: 768px) {
+        .ff_list_2col .ff-el-input--content { grid-template-columns: repeat(2, 1fr); }
+        .ff_list_3col .ff-el-input--content { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    // Eigene Optik der Auswahlfelder (Browser-Standard ausgeblendet)
+    input[type="checkbox"].ff-el-form-check-input,
+    input[type="radio"].ff-el-form-check-input {
+        appearance:    none;
+        flex-shrink:   0;
+        position:      relative;
+        width:         20px;
+        height:        20px;
+        margin:        1px 0 0;
+        border:        2px solid var(--color-border);
+        background:    var(--color-input-bg);
+        cursor:        pointer;
+        transition:    background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+        &:hover:not(:checked) {
+            border-color: var(--color-text-muted);
+        }
+
+        &:focus-visible {
+            outline:        2px solid $color-primary;
+            outline-offset: 2px;
+        }
+
+        &:checked {
+            background:   $color-primary;
+            border-color: $color-primary;
+        }
+    }
+
+    input[type="checkbox"].ff-el-form-check-input {
+        border-radius: $radius-sm;
+
+        &:checked::after {
+            content:      '';
+            position:     absolute;
+            top:          1px;
+            left:         5px;
+            width:        5px;
+            height:       10px;
+            border:       solid $color-white;
+            border-width: 0 2px 2px 0;
+            transform:    rotate(45deg);
+        }
+    }
+
+    input[type="radio"].ff-el-form-check-input {
+        border-radius: 50%;
+
+        &:checked::after {
+            content:       '';
+            position:      absolute;
+            inset:         4px;
+            border-radius: 50%;
+            background:    $color-white;
+        }
+    }
+
+    // ── Hinweis (bedingtes HTML-Feld: Werbemittel & Textilien) ───────────────
+
+    .ff-custom_html {
+        padding:       $spacing-2 $spacing-3;
+        border-left:   4px solid $color-primary;
+        border-radius: 0 $radius-md $radius-md 0;
+        background:    var(--color-hover-bg);
+        font-size:     $font-size-sm;
+        line-height:   1.6;
+        color:         var(--color-text);
+
+        p { margin: 0; }
+
+        a {
+            color:           $color-primary;
+            font-weight:     $font-weight-semibold;
+            text-decoration: underline;
+            &:hover { text-decoration: none; }
+        }
+    }
+
+    // ── Datenschutz-Zustimmung ───────────────────────────────────────────────
+
+    .ff-el-tc {
+        display:       block;
+        padding:       $spacing-2 $spacing-3;
+        background:    var(--color-hover-bg);
+        border:        1px solid var(--color-border);
+        border-radius: $radius-md;
+
+        label.ff_tc_label {
+            display:     flex;
+            align-items: flex-start;
+            gap:         $spacing-1;
+            font-size:   $font-size-sm;
+            line-height: 1.6;
+            color:       var(--color-text-muted);
+
+            > div,
+            > span {
+                display: block;
+                width:   auto;
+                padding: 0 !important;
+            }
+        }
+
+        .ff_t_c {
+            padding: 0;
+
+            p { margin: 0; }
+        }
+
+        input.ff-el-form-check-input { margin-top: 3px; }
+
+        a {
+            color:           $color-primary;
+            text-decoration: underline;
+            &:hover { text-decoration: none; }
+        }
+    }
+
+    // ── Absenden-Button (wie .btn.btn--primary) ──────────────────────────────
+    // Fluent Forms schreibt Farben per <style> direkt an den Button, daher
+    // die erhöhte Spezifität und !important bei den Farben.
+
+    .ff_submit_btn_wrapper {
+        margin-top: $spacing-3;
+    }
+
+    .ff-btn-submit.ff-btn,
+    .ff-btn-submit:not(.ff_btn_no_style) {
+        @include btn-base;
+        @include btn-primary;
+        font-family: inherit;
+        background:   $color-primary !important;
+        border-color: $color-primary !important;
+        color:        $color-white   !important;
+
+        &:hover,
+        &:focus {
+            background:   $color-primary-dark !important;
+            border-color: $color-primary-dark !important;
+            color:        $color-white        !important;
+            opacity:      1;
+        }
+
+        &:disabled {
+            opacity:    0.6;
+            cursor:     not-allowed;
+            transform:  none !important;
+            box-shadow: none !important;
+        }
+    }
+
+    // ── Validierung ──────────────────────────────────────────────────────────
+
+    .ff-el-is-error .ff-el-form-control {
+        border-color: $color-error;
+        background:   rgba($color-error, 0.05);
+        box-shadow:   0 0 0 4px rgba($color-error, 0.1);
+    }
+
+    .ff-el-is-error input[type="checkbox"].ff-el-form-check-input,
+    .ff-el-is-error input[type="radio"].ff-el-form-check-input {
+        border-color: $color-error;
+    }
+
+    .error.text-danger,
+    .ff-el-is-error .error {
+        margin-top:  $spacing-1;
+        color:       $color-error;
+        font-size:   $font-size-sm;
+        font-weight: $font-weight-medium;
+    }
+}
+
+// Erfolgsmeldung nach dem Absenden
+.fluentform .ff-message-success {
+    padding:       $spacing-3;
+    border:        1px solid $color-success;
+    border-radius: $radius-md;
+    background:    rgba($color-success, 0.08);
+    color:         var(--color-text);
+    box-shadow:    none;
+}
+
+// ── Inhaltsblöcke (Gutenberg) innerhalb von .entry-content ────────────────────
+//
+// Vertikaler Rhythmus der Kontaktseite:
+//   Absatz → Überschrift 48px, Überschrift → Inhalt 16px,
+//   Button → nächste Überschrift 48px, Zitat-Block 32px oben/unten.
+
+.entry-content {
+
+    > h2.wp-block-heading {
+        margin-top:    $spacing-6;
+        margin-bottom: $spacing-2;
+        line-height:   1.2;
+    }
+
+    // Formular und Zitat direkt unter der Überschrift
+    > .fluentform,
+    > .fluentform_wrapper_wrapper {
+        margin-bottom: $spacing-4;
+    }
+
+    // Button-Block → Optik wie .btn.btn--primary
+    .wp-block-buttons {
+        margin: $spacing-3 0 $spacing-6;
+    }
+
+    .wp-block-buttons .wp-block-button__link {
+        @include btn-base;
+        @include btn-primary;
+        font-family: inherit;
+        // Fremde Block-Styles (Gutenberg-Standard) überschreiben
+        background:   $color-primary;
+        border-color: $color-primary;
+        color:        $color-white;
+
+        &:hover,
+        &:focus {
+            background:   $color-primary-dark;
+            border-color: $color-primary-dark;
+            color:        $color-white;
+        }
+    }
+
+    .wp-block-button.is-style-outline .wp-block-button__link {
+        @include btn-outline;
+    }
+
+    // Zitat-Block (Preishinweis)
+    .wp-block-quote {
+        margin:        $spacing-4 0;
+        padding:       $spacing-3 $spacing-4;
+        border-left:   4px solid $color-primary;
+        border-radius: 0 $radius-md $radius-md 0;
+        background:    var(--color-hover-bg);
+        color:         var(--color-text);
+
+        p {
+            margin:      0;
+            font-size:   $font-size-base;
+            line-height: 1.7;
+            font-style:  normal;
+            color:       var(--color-text);
+        }
+
+        p + p { margin-top: $spacing-2; }
+
+        cite {
+            display:    block;
+            margin-top: $spacing-1;
+            font-size:  $font-size-sm;
+            color:      var(--color-text-muted);
+        }
+    }
+}
+
+// ── Header-Menü: Button „Projekt besprechen“ ─────────────────────────────────
+// Im WordPress-Menü am Menüpunkt die CSS-Klasse "menu-cta" eintragen
+// (Menüs → Ansicht anpassen → CSS-Klassen einblenden).
+
+body .primary-menu > ul > li.menu-cta > a,
+body .mobile-menu li.menu-cta > a {
+    @include btn-base;
+    @include btn-primary;
+    padding: $spacing-1 $spacing-3;
+    color:   $color-white;
+
+    &:hover,
+    &:focus-visible {
+        color: $color-white;
+    }
+}
+
+body .primary-menu > ul > li.menu-cta {
+    margin-left: $spacing-2;
+
+    &.current-menu-item > a {
+        color:       $color-white;
+        font-weight: $font-weight-semibold;
+    }
+
+    // Pfeil-Indikator und Hover-Drehung entfallen beim Button
+    > a::after { content: none; }
+}
+
+// Such-Icon (media-lab-agency-core) direkt nach dem Button: mehr Abstand nach links
+body .primary-menu > ul > li.menu-cta + li.mlc-nav-search-item {
+    margin-left: $spacing-4;
+}
