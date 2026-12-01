@@ -52,6 +52,42 @@
             }
         },
         {
+            "key": "field_svp_cta2_label",
+            "label": "Zweiter Button: Text",
+            "name": "cta2_label",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Optional, nur im Kopfbereich (helle Variante neben dem Hauptbutton). Leer = kein zweiter Button.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_svp_cta2_link",
+            "label": "Zweiter Button: Ziel",
+            "name": "cta2_link",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Leer = /kontakt/. Für einen Sprung zum Ablauf: #ablauf.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
             "key": "field_svp_hero_image",
             "label": "Bild",
             "name": "hero_image",
@@ -460,6 +496,42 @@
             "instructions": "",
             "rows": 3,
             "new_lines": ""
+        },
+        {
+            "key": "field_svp_closing_cta_label",
+            "label": "Button-Text",
+            "name": "closing_cta_label",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Optional. Leer = gemeinsamer Button-Text oben.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_svp_closing_cta_link",
+            "label": "Button-Ziel",
+            "name": "closing_cta_link",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Optional. Leer = gemeinsames Button-Ziel oben.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
         }
     ],
     "location": [
@@ -480,5 +552,5 @@
     "active": true,
     "description": "Felder für single-service.php",
     "show_in_rest": 0,
-    "modified": 1795888984
+    "modified": 1796119540
 }

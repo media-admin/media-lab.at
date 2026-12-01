@@ -4,6 +4,9 @@
  *
  * Aufbau: Kopfbereich → Editor-Inhalt → Preiskarten → Ablauf →
  *         weiterer Inhalt → FAQ → Abschluss-CTA.
+ * Buttons: ein gemeinsamer Button (cta_label/cta_link) für Kopfbereich, Preiskarten und
+ *          Abschluss; optional ein zweiter Kopf-Button (cta2_*) und ein eigener
+ *          Abschluss-Button (closing_cta_*). Der Ablauf hat den Anker #ablauf.
  * Felder: ACF-Gruppe "Leistungsseite (Aufbau)" (group_service_page).
  * Leere Abschnitte werden nicht ausgegeben.
  *
@@ -27,6 +30,8 @@ while ( have_posts() ) :
     };
 
     $cta      = ml_service_cta( $post_id );
+    $cta2     = ml_service_cta2( $post_id );
+    $c_cta    = ml_service_closing_cta( $post_id );
     $headline = trim( (string) $f( 'hero_headline' ) );
     $lead     = has_excerpt() ? get_the_excerpt() : '';
     $hero_img = (int) $f( 'hero_image' );
@@ -41,14 +46,17 @@ while ( have_posts() ) :
     $c_title  = trim( (string) $f( 'closing_title' ) );
     $c_text   = trim( (string) $f( 'closing_text' ) );
 
-    $cta_html = static function ( $class = 'btn btn--primary' ) use ( $cta ) {
+    $btn_html = static function ( array $btn, $class = 'btn btn--primary' ) {
         printf(
             '<a class="%1$s" href="%2$s"%3$s>%4$s</a>',
             esc_attr( $class ),
-            esc_url( $cta['url'] ),
-            '_blank' === $cta['target'] ? ' target="_blank" rel="noopener"' : '',
-            esc_html( $cta['label'] )
+            esc_url( $btn['url'] ),
+            '_blank' === $btn['target'] ? ' target="_blank" rel="noopener"' : '',
+            esc_html( $btn['label'] )
         );
+    };
+    $cta_html = static function ( $class = 'btn btn--primary' ) use ( $btn_html, $cta ) {
+        $btn_html( $cta, $class );
     };
 ?>
 
@@ -63,7 +71,14 @@ while ( have_posts() ) :
                     <?php if ( $lead ) : ?>
                         <div class="service-hero__lead"><?php echo wp_kses_post( wpautop( $lead ) ); ?></div>
                     <?php endif; ?>
-                    <div class="service-hero__actions"><?php $cta_html(); ?></div>
+                    <div class="service-hero__actions">
+                        <?php
+                        $cta_html();
+                        if ( $cta2 ) {
+                            $btn_html( $cta2, 'btn btn--outline' );
+                        }
+                        ?>
+                    </div>
                 </div>
                 <?php if ( $hero_img ) : ?>
                     <div class="service-hero__media">
@@ -167,7 +182,7 @@ while ( have_posts() ) :
 
         <?php /* ── Ablauf ──────────────────────────────────────────── */ ?>
         <?php if ( ! empty( $steps ) ) : ?>
-        <section class="service-section service-process">
+        <section id="ablauf" class="service-section service-process">
             <div class="container">
                 <?php if ( $t = $f( 'process_heading' ) ) : ?>
                     <h2 class="service-section__title"><?php echo esc_html( $t ); ?></h2>
@@ -285,7 +300,7 @@ while ( have_posts() ) :
                 <?php if ( $c_text !== '' ) : ?>
                     <p class="service-closing__text"><?php echo esc_html( $c_text ); ?></p>
                 <?php endif; ?>
-                <?php $cta_html(); ?>
+                <?php $btn_html( $c_cta ); ?>
             </div>
         </section>
         <?php endif; ?>

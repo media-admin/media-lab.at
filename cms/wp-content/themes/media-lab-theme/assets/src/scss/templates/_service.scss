@@ -67,7 +67,12 @@ $service-measure: none !default;
       p { margin: 0 0 var(--space-sm); }
     }
 
-    &__actions { margin-top: var(--space-lg); }
+    &__actions {
+      display:    flex;
+      flex-wrap:  wrap;
+      gap:        var(--space-sm);
+      margin-top: var(--space-lg);
+    }
 
     // Mit Bild: Text links, Bild rechts (ab md), darunter gestapelt
     &--has-image .service-hero__inner {
@@ -413,6 +418,9 @@ $service-measure: none !default;
     > :first-child { margin-top: 0; }
     > :last-child  { margin-bottom: 0; }
   }
+
+  // Sprungziel #ablauf (zweiter Kopf-Button): etwas Luft über dem Abschnitt
+  .service-process { scroll-margin-top: var(--space-xl); }
 
   // ── Abschluss ──────────────────────────────────────────────────────────────
   .service-closing {

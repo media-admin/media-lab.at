@@ -3,6 +3,8 @@
  * Leistungsseiten (CPT "service"): Helfer für single-service.php
  *
  * - ml_service_cta()        Button-Text/-Ziel mit Fallback
+ * - ml_service_cta2()       optionaler zweiter Kopf-Button (leer = kein Button)
+ * - ml_service_closing_cta() Abschluss-Button (leer = gemeinsamer Button)
  * - ml_service_features()   Leistungsliste (eine pro Zeile) → Array
  * - ml_service_faq_items()  FAQ aus dem CPT "faq" (Kategorien), auch als
  *                           FAQ-Schema für media-lab-seo (Filter
@@ -28,6 +30,53 @@ function ml_service_cta( $post_id = null ): array {
         'label'  => $label !== '' ? $label : __( 'Projekt besprechen', 'custom-theme' ),
         'url'    => ! empty( $link['url'] ) ? $link['url'] : home_url( '/kontakt/' ),
         'target' => ! empty( $link['target'] ) ? $link['target'] : '_self',
+    ];
+}
+
+/**
+ * Optionaler zweiter Button im Kopfbereich (Felder cta2_label, cta2_link).
+ * Ohne Button-Text wird kein zweiter Button ausgegeben. Ohne Ziel gilt /kontakt/;
+ * für einen Sprung zum Ablauf als Ziel #ablauf eintragen.
+ *
+ * @return array{label:string,url:string,target:string}|null
+ */
+function ml_service_cta2( $post_id = null ): ?array {
+    $post_id = $post_id ?: get_the_ID();
+    if ( ! function_exists( 'get_field' ) ) {
+        return null;
+    }
+    $label = trim( (string) get_field( 'cta2_label', $post_id ) );
+    if ( '' === $label ) {
+        return null;
+    }
+    $link = get_field( 'cta2_link', $post_id );
+
+    return [
+        'label'  => $label,
+        'url'    => ! empty( $link['url'] ) ? $link['url'] : home_url( '/kontakt/' ),
+        'target' => ! empty( $link['target'] ) ? $link['target'] : '_self',
+    ];
+}
+
+/**
+ * Button im Abschluss (Felder closing_cta_label, closing_cta_link).
+ * Jedes leere Feld fällt auf den gemeinsamen Button (ml_service_cta) zurück.
+ *
+ * @return array{label:string,url:string,target:string}
+ */
+function ml_service_closing_cta( $post_id = null ): array {
+    $post_id = $post_id ?: get_the_ID();
+    $cta     = ml_service_cta( $post_id );
+    if ( ! function_exists( 'get_field' ) ) {
+        return $cta;
+    }
+    $label = trim( (string) get_field( 'closing_cta_label', $post_id ) );
+    $link  = get_field( 'closing_cta_link', $post_id );
+
+    return [
+        'label'  => '' !== $label ? $label : $cta['label'],
+        'url'    => ! empty( $link['url'] ) ? $link['url'] : $cta['url'],
+        'target' => ! empty( $link['target'] ) ? $link['target'] : ( ! empty( $link['url'] ) ? '_self' : $cta['target'] ),
     ];
 }
 
