@@ -37,6 +37,27 @@ $entries = array(
     ),
 );
 
+// The Noun Project: je verwendetem Icon ein Eintrag (Quelle: Theme-Manifest).
+// Lizenz bleibt leer, bis geklärt ist, ob beim Download "Free with attribution"
+// (CC BY 3.0) oder "Public Domain" angegeben war. Titel stammen aus dem
+// Dateinamen und sind vor Veröffentlichung mit der Icon-Seite abzugleichen.
+$manifest_file = get_template_directory() . '/assets/src/images/icons/icons.json';
+if (is_readable($manifest_file)) {
+    $manifest = json_decode((string) file_get_contents($manifest_file), true);
+    foreach ((array) $manifest as $icon) {
+        $entries[] = array(
+            'title'       => $icon['title'] . ' (' . $icon['author'] . ')',
+            'author'      => $icon['author'],
+            'source'      => 'The Noun Project',
+            'source_url'  => $icon['source_url'],
+            'license'     => '',
+            'license_url' => '',
+        );
+    }
+} else {
+    WP_CLI::warning('Icon-Manifest nicht gefunden: ' . $manifest_file);
+}
+
 // ACF-Feldschlüssel (siehe acf-json/group_credit.json)
 $field_keys = array(
     'credit_author'      => 'field_credit_author',
