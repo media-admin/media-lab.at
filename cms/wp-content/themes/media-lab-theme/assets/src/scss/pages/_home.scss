@@ -22,7 +22,8 @@
     }
 
     // Absätze im Textabschnitt nicht zu breit laufen lassen
-    .section-padding > .container > p {
+    .section-padding > .container > p,
+    .ml-step__text {
         max-width: 70ch;
     }
 }
