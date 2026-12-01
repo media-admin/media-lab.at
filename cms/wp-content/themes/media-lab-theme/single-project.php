@@ -55,12 +55,13 @@ $ready = function_exists( 'medialab_get_projekt_detail' ) && function_exists( 'm
     if ( $d['leistungen'] ) {
         $chips = '';
         foreach ( $d['leistungen'] as $slug => $leistung ) {
-            $chips .= '<li><a href="' . esc_url( medialab_referenzen_filter_url( (string) $slug, $leistung ) ) . '">' . esc_html( $leistung ) . '</a></li>';
+            $chips .= '<li><a href="' . esc_url( medialab_projekt_leistung_url( (string) $slug, $leistung ) ) . '">' . esc_html( $leistung ) . '</a></li>';
         }
         $eckdaten[ $t['eckdaten_leistungen'] ] = array( '<ul class="projekt__leistungen">' . $chips . '</ul>', true );
     }
     if ( $d['leistungen_text'] !== '' ) { $eckdaten[ $t['eckdaten_umgesetzt'] ] = array( esc_html( $d['leistungen_text'] ), true ); }
     if ( $d['zeitraum'] !== '' )   { $eckdaten[ $t['eckdaten_zeitraum'] ] = array( esc_html( $d['zeitraum'] ), false ); }
+    if ( $d['schlagworte'] )       { $eckdaten[ $t['eckdaten_schlagworte'] ] = array( esc_html( implode( ', ', $d['schlagworte'] ) ), false ); }
     $galerie  = medialab_render_projekt_galerie( $d['galerie'], $name, get_the_ID(), $t['galerie_label'] );
     // Kleine Bilder (zum Beispiel Logos) in Originalgröße zeigen statt hochskaliert.
     $bild_klein = $d['thumbnail_breite'] < 1000; // 0 = Breite unbekannt (SVG): ebenfalls wie ein Logo behandeln

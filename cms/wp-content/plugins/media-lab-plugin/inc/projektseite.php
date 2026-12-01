@@ -45,6 +45,7 @@ function medialab_projekt_texte(): array {
         'eckdaten_leistungen' => 'Leistungen',
         'eckdaten_umgesetzt'  => 'Umgesetzt',
         'eckdaten_zeitraum' => 'Zeitraum',
+        'eckdaten_schlagworte' => 'Schlagworte',
         'ausgangslage_h2'   => 'Ausgangslage',
         'loesung_h2'        => 'Lösung',
         'weitere_h2'        => 'Weitere Projekte',
@@ -135,6 +136,7 @@ function medialab_get_projekt_detail( int $post_id ): array {
         'ausgangslage'  => (string) get_post_meta( $post_id, 'projekt_ausgangslage', true ),
         'loesung'       => (string) get_post_meta( $post_id, 'projekt_loesung', true ),
         'branchen'      => array_column( medialab_ref_terms( $post_id, 'project_category' ), 'name' ),
+        'schlagworte'   => array_column( medialab_ref_terms( $post_id, 'project_tag' ), 'name' ),
         'stimme'        => $stimme,
     );
 }
@@ -183,6 +185,55 @@ function medialab_projekt_galerie_ids( int $post_id, int $ausser = 0 ): array {
     }
     return $ids;
 }
+
+/**
+ * Ziel eines Leistungs-Chips auf der Projektseite (Hybrid):
+ * Ist der Leistung (Kategorie "Leistungen") eine veröffentlichte Seite zugeordnet,
+ * führt der Chip dorthin. Sonst bleibt der Referenzen-Filter das Ziel
+ * (medialab_referenzen_filter_url). Auf den Karten der Referenzen-Seite filtern die Chips immer.
+ *
+ * Zuordnung: Feld "Leistungsseite" am Begriff (Medien > Leistungen bearbeiten).
+ * Filter `medialab_projekt_leistung_url` (Adresse, Slug, Name) erlaubt eine eigene Regel.
+ */
+function medialab_projekt_leistung_url( string $slug, string $name = '' ): string {
+    $url  = '';
+    $term = function_exists( 'get_term_by' ) ? get_term_by( 'slug', $slug, 'service_category' ) : false;
+    if ( $term && ! empty( $term->term_id ) && function_exists( 'get_term_meta' ) ) {
+        $seite = (int) get_term_meta( $term->term_id, 'leistung_seite', true );
+        if ( $seite && get_post_status( $seite ) === 'publish' ) {
+            $url = (string) get_permalink( $seite );
+        }
+    }
+    if ( $url === '' ) {
+        $url = medialab_referenzen_filter_url( $slug, $name );
+    }
+    return (string) apply_filters( 'medialab_projekt_leistung_url', $url, $slug, $name );
+}
+
+/** Feld "Leistungsseite" am Begriff der Kategorie "Leistungen". */
+add_action( 'acf/include_fields', function () {
+    if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+        return;
+    }
+    acf_add_local_field_group( array(
+        'key'    => 'group_ml_leistung_seite',
+        'title'  => 'Leistung: Seite',
+        'fields' => array(
+            array(
+                'key'           => 'field_ml_leistung_seite',
+                'label'         => 'Leistungsseite',
+                'name'          => 'leistung_seite',
+                'type'          => 'post_object',
+                'post_type'     => array( 'page' ),
+                'return_format' => 'id',
+                'allow_null'    => 1,
+                'multiple'      => 0,
+                'instructions'  => 'Optional. Ist hier eine veröffentlichte Seite gewählt, verlinken die Leistungs-Chips auf der Projektseite dorthin. Ohne Auswahl öffnen sie den Filter auf der Referenzen-Seite.',
+            ),
+        ),
+        'location' => array( array( array( 'param' => 'taxonomy', 'operator' => '==', 'value' => 'service_category' ) ) ),
+    ) );
+} );
 
 /**
  * Website des Projekts: ACF-Feld "project_url" (Projekt-Starter). Nur http(s).
