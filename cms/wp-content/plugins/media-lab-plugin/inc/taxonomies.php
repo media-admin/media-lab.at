@@ -11,6 +11,11 @@ if (!defined('ABSPATH')) {
 
 /**
  * Register Custom Taxonomies
+ *
+ * Hinweis: faq_category und carousel_category sind in custom-post-types.php ebenfalls
+ * registriert. Diese Datei wird danach geladen und überschreibt die Registrierung. Ohne
+ * 'show_ui' => true gilt bei 'public' => false auch show_ui = false: keine Menüseite
+ * und im Beitrags-Editor kein Kategorie-Feld. Darum steht show_ui hier ausdrücklich.
  */
 function medialab_project_register_taxonomies() {
     
@@ -46,6 +51,9 @@ function medialab_project_register_taxonomies() {
         ),
         'hierarchical' => true,
         'public' => false,
+        'show_ui' => true,
+        'show_in_nav_menus' => false,
+        'show_tagcloud' => false,
         'show_in_rest' => true,
         'show_admin_column' => true,
     ));
@@ -58,6 +66,9 @@ function medialab_project_register_taxonomies() {
         ),
         'hierarchical' => true,
         'public' => false,
+        'show_ui' => true,
+        'show_in_nav_menus' => false,
+        'show_tagcloud' => false,
         'show_in_rest' => true,
         'show_admin_column' => true,
     ));
