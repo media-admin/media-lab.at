@@ -1,1 +1,37 @@
 // Home Page
+//
+// Die Startseite besteht aus Blöcken (Template page-templates/template-home.php):
+// Hero und CTA-Banner laufen über die volle Breite, Textabschnitte sind Gruppen-Blöcke
+// mit den Klassen "section-padding" (außen) und "container" (innen).
+
+.site-main--home {
+
+    // Abstand zwischen den Abschnitten (Hero, Leistungen, Warum Media Lab, CTA-Banner)
+    .section-padding {
+        padding-block: clamp(3rem, 6vw, 5rem);
+    }
+
+    // Gruppenüberschriften (Digital, Marke & Kommunikation, Werbetechnik & Werbemittel)
+    .section-padding h3.wp-block-heading {
+        margin-top: clamp(2rem, 4vw, 3rem);
+        margin-bottom: 1rem;
+    }
+
+    .section-padding h2.wp-block-heading {
+        margin-bottom: 1rem;
+    }
+
+    // Absätze im Textabschnitt nicht zu breit laufen lassen
+    .section-padding > .container > p {
+        max-width: 70ch;
+    }
+}
+
+// Kachel-Buttons: lange Linktexte (z. B. "WooCommerce-Onlineshops kennenlernen")
+// dürfen umbrechen, statt aus der Kachel zu laufen.
+.ml-tile__action .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+}

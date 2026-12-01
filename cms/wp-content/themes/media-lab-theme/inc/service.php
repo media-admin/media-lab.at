@@ -263,11 +263,13 @@ add_filter( 'mlt_schema_faq_items', function ( $items, $post ) {
 }, 10, 2 );
 
 /**
- * Leistungen-Archiv: alle Einträge auf einer Seite, sortiert nach "Reihenfolge" (menu_order), dann Titel.
+ * Leistungen-Archiv: alle Hauptleistungen auf einer Seite, sortiert nach "Reihenfolge" (menu_order), dann Titel.
+ * Unterseiten einer Leistung (z. B. Newsletter unter Marketing-Begleitung) erscheinen nicht im Archiv.
  */
 add_action( 'pre_get_posts', function ( $query ) {
     if ( ! is_admin() && $query->is_main_query() && $query->is_post_type_archive( 'service' ) ) {
         $query->set( 'posts_per_page', -1 );
+        $query->set( 'post_parent', 0 );
         $query->set( 'orderby', [ 'menu_order' => 'ASC', 'title' => 'ASC' ] );
     }
 } );

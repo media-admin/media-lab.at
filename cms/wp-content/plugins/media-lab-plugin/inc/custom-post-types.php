@@ -210,6 +210,9 @@ function agency_core_register_services_cpt() {
         'public' => true,
         'has_archive' => true,
         'show_in_rest' => true,
+        // Hierarchisch, damit Detailseiten als Unterseiten einer Leistung möglich sind
+        // (z. B. /leistungen/marketing-begleitung/newsletter/).
+        'hierarchical' => true,
         'supports' => array('title', 'editor', 'thumbnail', 'excerpt', 'page-attributes'),
         'menu_icon' => 'dashicons-admin-tools',
         'menu_position' => 23,
