@@ -205,3 +205,28 @@
 .wp-block-columns .wp-block-column.hide-me {
     display: none !important;
 }
+
+
+// ── Mitgliedschaftshinweis mit Logo (z. B. PSI) ───────────────────────────────
+// Satz links, Logo rechts daneben; auf schmalen Bildschirmen untereinander.
+//   <div class="ml-psi-note"><p>Als Werbemittelhändler sind wir Mitglied im PSI-Network.</p><img …></div>
+.ml-psi-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-block: 1.5rem;
+
+    > p {
+        flex: 1 1 18rem;
+        margin: 0;
+    }
+
+    > img {
+        display: block;
+        flex: 0 0 auto;
+        width: clamp(7rem, 12vw, 9rem);
+        height: auto;
+        margin: 0;
+    }
+}
