@@ -113,12 +113,14 @@ function medialab_ref_valid_coords( $lat, $lng ): bool {
 // 2. TAXONOMIEN: Leistungen, Branchen, Schlagworte
 // =============================================================================
 
-/** Projekt-Kategorien heißen im Backend "Branchen" (Slug und Daten bleiben). */
-add_filter( 'register_taxonomy_args', function ( array $args, string $taxonomy ): array {
-    if ( $taxonomy !== 'project_category' ) {
-        return $args;
-    }
-    $args['labels'] = array_merge( $args['labels'] ?? array(), array(
+/**
+ * Beschriftungen der Taxonomie "Branchen" (medialab_branche, am Kunden).
+ *
+ * Die Begriffe in project_category sind keine Branchen: Sie ordnen Referenzen den
+ * Leistungsseiten zu (Slug = Slug der Leistung, siehe ml_service_cpt_posts() im Theme).
+ */
+function medialab_ref_branche_labels(): array {
+    return array(
         'name'              => 'Branchen',
         'singular_name'     => 'Branche',
         'menu_name'         => 'Branchen',
@@ -132,9 +134,8 @@ add_filter( 'register_taxonomy_args', function ( array $args, string $taxonomy )
         'new_item_name'     => 'Name der neuen Branche',
         'not_found'         => 'Keine Branchen gefunden',
         'back_to_items'     => 'Zurück zu den Branchen',
-    ) );
-    return $args;
-}, 10, 2 );
+    );
+}
 
 add_action( 'init', 'medialab_ref_register_taxonomies', 20 );
 
@@ -142,8 +143,21 @@ function medialab_ref_register_taxonomies(): void {
     // Leistungen: dieselben Begriffe wie bei den Leistungsseiten.
     register_taxonomy_for_object_type( 'service_category', 'project' );
 
-    // Branchen auch am Kunden.
-    register_taxonomy_for_object_type( 'project_category', 'medialab_logo' );
+    // Branchen: eigene Taxonomie am Kunden (Projekte erben die Branche ihres Kunden). Nicht öffentlich (keine Archive,
+    // keine Adressen); die Begriffe in project_category bleiben der Leistungs-Zuordnung vorbehalten.
+    register_taxonomy( 'medialab_branche', array( 'medialab_logo' ), array(
+        'labels'             => medialab_ref_branche_labels(),
+        'hierarchical'       => true,
+        'public'             => false,
+        'publicly_queryable' => false,
+        'show_ui'            => true,
+        'show_in_menu'       => true,
+        'show_in_nav_menus'  => false,
+        'show_in_rest'       => true,
+        'show_admin_column'  => true,
+        'rewrite'            => false,
+        'query_var'          => false,
+    ) );
 
     // Schlagworte: nur im Backend, keine eigenen Seiten, nicht im Frontend abfragbar.
     register_taxonomy( 'project_tag', array( 'project' ), array(
@@ -733,7 +747,7 @@ add_action( 'manage_medialab_logo_posts_custom_column', function ( string $col, 
  * zeigen". Hat das Projekt einen Kunden, muss dessen Name freigegeben sein.
  *
  * @param array $args  service  (Slug einer Leistungs-Kategorie, inkl. Unterkategorien)
- *                     branche  (Slug einer Branche)
+ *                     branche  (Slug einer Branche des Kunden)
  *                     schlagwort (Slug eines Schlagworts)
  *                     limit    (Standard: alle)
  * @return array<int, array<string, mixed>> Rohdaten, Ausgabe im Template escapen.
@@ -743,8 +757,23 @@ function medialab_get_referenz_projekte( array $args = array() ): array {
     if ( ! empty( $args['service'] ) ) {
         $tax_query[] = array( 'taxonomy' => 'service_category', 'field' => 'slug', 'terms' => (array) $args['service'], 'include_children' => true );
     }
+    // Die Branche gehört zum Kunden: erst die Kunden mit dieser Branche, dann deren Projekte.
+    $branche_projekte = null; // null = kein Branchenfilter
     if ( ! empty( $args['branche'] ) ) {
-        $tax_query[] = array( 'taxonomy' => 'project_category', 'field' => 'slug', 'terms' => (array) $args['branche'], 'include_children' => true );
+        $kunden_ids       = get_posts( array(
+            'post_type'      => 'medialab_logo',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+            'tax_query'      => array( array( 'taxonomy' => 'medialab_branche', 'field' => 'slug', 'terms' => (array) $args['branche'], 'include_children' => true ) ),
+        ) );
+        $branche_projekte = $kunden_ids ? get_posts( array(
+            'post_type'      => 'project',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+            'meta_query'     => array( array( 'key' => 'projekt_kunde', 'value' => $kunden_ids, 'compare' => 'IN' ) ),
+        ) ) : array();
     }
     if ( ! empty( $args['schlagwort'] ) ) {
         $tax_query[] = array( 'taxonomy' => 'project_tag', 'field' => 'slug', 'terms' => (array) $args['schlagwort'] );
@@ -754,6 +783,7 @@ function medialab_get_referenz_projekte( array $args = array() ): array {
         'post_type'      => 'project',
         'post_status'    => 'publish',
         'posts_per_page' => isset( $args['limit'] ) ? max( 1, (int) $args['limit'] ) : -1,
+        'post__in'       => null === $branche_projekte ? array() : ( $branche_projekte ?: array( 0 ) ),
         'orderby'        => array( 'menu_order' => 'ASC', 'title' => 'ASC' ),
         'meta_query'     => array(
             'relation' => 'AND',
@@ -791,7 +821,7 @@ function medialab_get_referenz_projekte( array $args = array() ): array {
             'loesung'       => (string) get_post_meta( $post->ID, 'projekt_loesung', true ),
             'stimme_id'     => $stimme_id ?: null,
             'service_terms' => medialab_ref_terms( $post->ID, 'service_category' ),
-            'branchen'      => medialab_ref_terms( $post->ID, 'project_category' ),
+            'branchen'      => $kunde_id ? medialab_ref_terms( $kunde_id, 'medialab_branche' ) : array(),
             'schlagworte'   => medialab_ref_terms( $post->ID, 'project_tag' ),
         );
     }
@@ -861,7 +891,7 @@ function medialab_get_kunden_karte(): array {
             'lat'      => round( (float) $lat, 2 ),
             'lng'      => round( (float) $lng, 2 ),
             'logo_id'  => $logo,
-            'branchen' => medialab_ref_terms( $kunde->ID, 'project_category' ),
+            'branchen' => medialab_ref_terms( $kunde->ID, 'medialab_branche' ),
             'projekte' => $projekte_je_kunde[ $kunde->ID ] ?? 0,
         );
     }

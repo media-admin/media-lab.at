@@ -140,7 +140,7 @@ function medialab_get_projekt_detail( int $post_id ): array {
         'zeitraum'      => (string) get_post_meta( $post_id, 'projekt_zeitraum', true ),
         'ausgangslage'  => (string) get_post_meta( $post_id, 'projekt_ausgangslage', true ),
         'loesung'       => (string) get_post_meta( $post_id, 'projekt_loesung', true ),
-        'branchen'      => array_column( medialab_ref_terms( $post_id, 'project_category' ), 'name' ),
+        'branchen'      => $kunde['id'] ? array_column( medialab_ref_terms( $kunde['id'], 'medialab_branche' ), 'name' ) : array(),
         'schlagworte'   => array_column( medialab_ref_terms( $post_id, 'project_tag' ), 'name' ),
         'stimme'        => $stimme,
     );
