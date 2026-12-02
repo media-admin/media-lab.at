@@ -36,3 +36,14 @@
     text-align: center;
     line-height: 1.3;
 }
+
+// Kachel-Icons (Icon-Set "noun", siehe inc/icons.php): etwas größer als der Core-Standard
+// (2 bis 2,5 rem); im Dunkel-Modus die hellere Akzentfarbe, weil das Primärrot auf den
+// dunklen Kacheln zu wenig Kontrast hat.
+.ml-tile .ml-tile__icon {
+    font-size: clamp(2.5rem, 4.5vw, 3rem);
+}
+
+[data-theme="dark"] .ml-tile .ml-tile__icon {
+    color: var(--color-secondary);
+}
