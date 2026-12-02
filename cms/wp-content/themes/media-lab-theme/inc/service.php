@@ -203,7 +203,9 @@ function ml_service_faq_items( $post_id = null ): array {
  */
 function ml_service_reference_items( $post_id = null ): array {
     $items = [];
-    foreach ( ml_service_cpt_posts( 'project', 'project_category', 'refs_categories', $post_id ) as $p ) {
+    // Projekte kommen aus den Leistungs-Kategorien (Plugin media-lab-plugin, inc/leistungen-zuordnung.php).
+    $projekte = function_exists( 'medialab_get_leistung_projekte' ) ? medialab_get_leistung_projekte( (int) ( $post_id ?: get_the_ID() ) ) : [];
+    foreach ( $projekte as $p ) {
         $client = function_exists( 'get_field' ) ? trim( (string) get_field( 'client', $p->ID ) ) : '';
         $text   = has_excerpt( $p ) ? get_the_excerpt( $p ) : '';
         // Referenzen verlinken auf die Projektseite (single-project.php).
