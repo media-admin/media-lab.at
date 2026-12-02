@@ -56,7 +56,7 @@
         label {
             display:     inline-block;
             margin:      0;
-            font-size:   $font-size-sm;
+            font-size:   var(--text-base);
             font-weight: $font-weight-semibold;
             color:       var(--color-text);
         }
@@ -89,7 +89,7 @@
         background:    var(--color-input-bg);
         color:         var(--color-text);
         font-family:   inherit;
-        font-size:     $font-size-base;
+        font-size:     var(--text-base);
         line-height:   1.5;
         box-shadow:    none;
         transition:    border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
@@ -150,7 +150,7 @@
         align-items: flex-start;
         gap:         $spacing-1;
         margin:      0;
-        font-size:   $font-size-sm;
+        font-size:   var(--text-base);
         font-weight: $font-weight-normal;
         line-height: 1.5;
         color:       var(--color-text);
@@ -241,7 +241,7 @@
         border-left:   4px solid $color-primary;
         border-radius: 0 $radius-md $radius-md 0;
         background:    var(--color-hover-bg);
-        font-size:     $font-size-sm;
+        font-size:     var(--text-sm);
         line-height:   1.6;
         color:         var(--color-text);
 
@@ -268,7 +268,7 @@
             display:     flex;
             align-items: flex-start;
             gap:         $spacing-1;
-            font-size:   $font-size-sm;
+            font-size:   var(--text-sm);
             line-height: 1.6;
             color:       var(--color-text-muted);
 
@@ -345,7 +345,7 @@
     .ff-el-is-error .error {
         margin-top:  $spacing-1;
         color:       $color-error;
-        font-size:   $font-size-sm;
+        font-size:   var(--text-sm);
         font-weight: $font-weight-medium;
     }
 }
@@ -417,7 +417,7 @@
 
         p {
             margin:      0;
-            font-size:   $font-size-base;
+            font-size:   var(--text-base);
             line-height: 1.7;
             font-style:  normal;
             color:       var(--color-text);
@@ -428,7 +428,7 @@
         cite {
             display:    block;
             margin-top: $spacing-1;
-            font-size:  $font-size-sm;
+            font-size:  var(--text-sm);
             color:      var(--color-text-muted);
         }
     }

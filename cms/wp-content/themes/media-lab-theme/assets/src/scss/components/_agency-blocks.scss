@@ -49,3 +49,19 @@
   font-family: $font-data;
   font-weight: 700;
 }
+
+// ── Fließtext der Plugin-Blöcke an die Typo-Tokens anbinden ──────────
+.ml-block-tile-grid .ml-tile__text,
+.ml-block-steps .ml-step__text,
+.ml-block-icon-text .ml-icon-text__text,
+.ml-block-accordion .ml-accordion__body {
+  font-size: var(--text-base);
+}
+
+.ml-block-cta-banner .ml-cta-banner__text {
+  font-size: var(--text-lg);
+}
+
+.ml-block-accordion .ml-accordion__trigger {
+  font-size: var(--text-base);
+}

@@ -32,7 +32,7 @@
 
     &__inner {
         display:               grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: minmax(200px, 0.85fr) repeat(auto-fit, minmax(180px, 1fr));
         gap:                   var(--space-xl);
         align-items:           start;
         padding-bottom:        var(--space-xl);
@@ -70,7 +70,7 @@
     &__tagline {
         margin:      0;
         line-height: var(--footer-row, 1.75rem);
-        font-size:   var(--text-sm);
+        font-size:   var(--text-base);
         color:     var(--color-text-muted);
     }
 
@@ -83,7 +83,7 @@
 
     &__contact-item {
         line-height:     var(--footer-row, 1.75rem);
-        font-size:       var(--text-sm);
+        font-size:       var(--text-base);
         color:           var(--color-text-muted);
         text-decoration: none;
         transition:      color 0.2s ease;
@@ -115,7 +115,7 @@
         line-height: var(--footer-row, 1.75rem);
 
         a {
-            font-size:       var(--text-sm);
+            font-size:       var(--text-base);
             color:           var(--color-text-muted);
             text-decoration: none;
             transition:      color 0.2s ease;
@@ -151,7 +151,7 @@
 
         .footer-widget p {
             margin:    0 0 $spacing-2;
-            font-size: var(--text-sm);
+            font-size: var(--text-base);
             color:     var(--color-text-muted);
         }
 
@@ -199,7 +199,7 @@
                 border:        0;
                 border-radius: 0;
 
-                label.ff_tc_label { font-size: var(--text-xs); }
+                label.ff_tc_label { font-size: var(--text-sm); }
             }
 
             @include respond-below('sm') {
@@ -307,7 +307,7 @@
     }
 
     a {
-        font-size:       var(--text-sm);
+        font-size:       var(--text-base);
         color:           var(--color-text-muted);
         text-decoration: none;
         transition:      color 0.2s ease;
@@ -379,7 +379,7 @@
     }
 
     a {
-        font-size: $font-size-xs;       // z. B. 12px
+        font-size: var(--text-sm);
         color: var(--color-text-muted);
         text-decoration: none;
         transition: color 0.2s ease;
@@ -401,7 +401,7 @@
     margin-top: $spacing-3;
 
     p {
-        font-size: $font-size-xs;
+        font-size: var(--text-sm);
         color: var(--color-text-muted);
         opacity: 0.6;
         margin: 0;
