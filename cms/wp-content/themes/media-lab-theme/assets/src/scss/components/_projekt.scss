@@ -53,6 +53,21 @@
     margin: 0 0 var(--space-md);
   }
 
+  // Ort und Branche des Kunden, direkt unter dem Namen (hervorgehoben wie die roten Kleinzeilen)
+  &__kunde {
+    margin: calc(var(--space-sm) * -1) 0 var(--space-md);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+
+    // Trennzeichen zwischen Ort und Branche: neutral statt rot
+    .kunde-zeile__trenner {
+      color: var(--color-text-muted);
+    }
+  }
+
   &__projekt {
     margin: calc(var(--space-sm) * -1) 0 var(--space-md);
     font-size: var(--text-sm);

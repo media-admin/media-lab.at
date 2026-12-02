@@ -814,6 +814,7 @@ function medialab_get_referenz_projekte( array $args = array() ): array {
             'kunde_id'      => $kunde_id,
             'kunde'         => $kunde_name,
             'ort'           => $kunde_id ? (string) get_post_meta( $kunde_id, 'kunde_ort', true ) : '',
+            'land'          => $kunde_id ? trim( (string) get_post_meta( $kunde_id, 'kunde_land', true ) ) : '',
             'aufgabe'       => (string) get_post_meta( $post->ID, 'projekt_aufgabe', true ),
             'leistungen'    => (string) get_post_meta( $post->ID, 'projekt_leistungen_text', true ),
             'zeitraum'      => (string) get_post_meta( $post->ID, 'projekt_zeitraum', true ),

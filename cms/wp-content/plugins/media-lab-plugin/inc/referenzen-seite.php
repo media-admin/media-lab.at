@@ -360,6 +360,32 @@ function medialab_render_referenzen_projekte( array $args = array() ): string {
 }
 
 /**
+ * Zeile mit Ort und Branche des Kunden als HTML: "Ort, Land · Branche, Branche".
+ * Das Land steht immer dabei (leer = Österreich), sobald es einen Ort gibt. Ort und Branche
+ * sind getrennt; das Trennzeichen ist ein eigenes Element (Klasse kunde-zeile__trenner), damit
+ * es neutral gefärbt werden kann. Leer, wenn es weder Ort noch Branche gibt. Alles ist escaped.
+ *
+ * @param string   $ort      Ort des Kunden.
+ * @param string   $land     Land des Kunden.
+ * @param string[] $branchen Namen der Branchen des Kunden.
+ */
+function medialab_kunde_zeile( string $ort, string $land, array $branchen ): string {
+    $ort  = trim( $ort );
+    $land = trim( $land );
+    if ( $ort !== '' && $land === '' ) {
+        $land = 'Österreich';
+    }
+    $teile = array_filter(
+        array(
+            implode( ', ', array_filter( array( $ort, $land ), function ( $t ) { return $t !== ''; } ) ),
+            implode( ', ', array_filter( array_map( 'trim', array_map( 'strval', $branchen ) ), function ( $t ) { return $t !== ''; } ) ),
+        ),
+        function ( $teil ) { return $teil !== ''; }
+    );
+    return implode( ' <span class="kunde-zeile__trenner" aria-hidden="true">·</span> ', array_map( 'esc_html', array_values( $teile ) ) );
+}
+
+/**
  * Eine Projektkarte (<li>) für Referenzen-Seite und "Weitere Projekte".
  *
  * @param array<string, mixed>  $projekt Eintrag aus medialab_get_referenz_projekte().
@@ -367,6 +393,11 @@ function medialab_render_referenzen_projekte( array $args = array() ): string {
  */
 function medialab_render_projekt_karte( array $projekt, array $texte ): string {
     $leistungen   = medialab_referenzen_leistungen( $projekt['service_terms'] );
+    $kunde_zeile  = medialab_kunde_zeile(
+        (string) ( $projekt['ort'] ?? '' ),
+        (string) ( $projekt['land'] ?? '' ),
+        array_column( (array) ( $projekt['branchen'] ?? array() ), 'name' )
+    );
     $ueberschrift = $projekt['kunde'] !== '' ? $projekt['kunde'] : $projekt['title'];
     $bild         = $projekt['thumbnail_id']
         ? wp_get_attachment_image( $projekt['thumbnail_id'], 'medium_large', false, array(
@@ -394,6 +425,9 @@ function medialab_render_projekt_karte( array $projekt, array $texte ): string {
             </div>
             <div class="referenzen-projekt__inhalt">
                 <h3 class="referenzen-projekt__titel"><?php echo esc_html( $ueberschrift ); ?></h3>
+                <?php if ( $kunde_zeile !== '' ) : ?>
+                    <p class="referenzen-projekt__kunde"><?php echo $kunde_zeile; // phpcs:ignore WordPress.Security.EscapeOutput -- in medialab_kunde_zeile() escaped ?></p>
+                <?php endif; ?>
                 <?php if ( $projekt['kunde'] !== '' && $projekt['title'] !== '' && $projekt['title'] !== $projekt['kunde'] ) : ?>
                     <p class="referenzen-projekt__projekt"><?php echo esc_html( $projekt['title'] ); ?></p>
                 <?php endif; ?>

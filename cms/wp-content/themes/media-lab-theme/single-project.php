@@ -51,8 +51,8 @@ $ready = function_exists( 'medialab_get_projekt_detail' ) && function_exists( 'm
     // Je Eintrag: array( HTML, lang ). Kurze Angaben (Ort, Branche, Zeitraum) bekommen nur so viel Breite
     // wie nötig, lange (Leistungen, Umsetzung) teilen sich den Rest.
     $ort_text = medialab_projekt_ort_text( $kunde['ort'], $kunde['land'] );
-    if ( $ort_text !== '' )        { $eckdaten[ $t['eckdaten_ort'] ]       = array( esc_html( $ort_text ), false ); }
-    if ( $d['branchen'] )          { $eckdaten[ $t['eckdaten_branche'] ]   = array( esc_html( implode( ', ', $d['branchen'] ) ), false ); }
+    // Ort und Branche gehören zum Kunden und stehen im Kopf unter dem Namen.
+    $kunde_zeile = medialab_kunde_zeile( $kunde['ort'], $kunde['land'], $d['branchen'] );
     if ( $d['leistungen'] ) {
         $chips = '';
         foreach ( $d['leistungen'] as $slug => $leistung ) {
@@ -82,6 +82,9 @@ $ready = function_exists( 'medialab_get_projekt_detail' ) && function_exists( 'm
                 <div class="projekt__kopf-zeile">
                 <div class="projekt__kopf-text">
                 <h1 class="projekt__titel"><?php echo esc_html( $name ); ?></h1>
+                <?php if ( $kunde_zeile !== '' ) : ?>
+                    <p class="projekt__kunde"><?php echo $kunde_zeile; // phpcs:ignore WordPress.Security.EscapeOutput -- in medialab_kunde_zeile() escaped ?></p>
+                <?php endif; ?>
                 <?php if ( $kunde['name'] !== '' && $d['title'] !== '' && $d['title'] !== $kunde['name'] ) : ?>
                     <p class="projekt__projekt"><?php echo esc_html( $d['title'] ); ?></p>
                 <?php endif; ?>

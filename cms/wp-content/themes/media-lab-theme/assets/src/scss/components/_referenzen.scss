@@ -127,6 +127,7 @@
 // ---- Projektkarten -----------------------------------------------------------
 
 .referenzen-projekte {
+  container-type: inline-size; // Grundlage für die Container-Query am Kartentitel
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: var(--space-lg);
@@ -206,6 +207,31 @@
   &__titel {
     margin: 0;
     font-size: var(--text-xl);
+
+    // Stehen Karten nebeneinander, reserviert der Titel zwei Zeilen: Ort/Branche, Chips
+    // und Button liegen dann in allen Karten einer Reihe auf einer Linie.
+    @container (min-width: 43rem) {
+      min-height: 2.5em; // Rückfall für Browser ohne lh-Einheit
+
+      @supports (min-height: 1lh) {
+        min-height: 2lh;
+      }
+    }
+  }
+
+  // Ort und Branche des Kunden, unter dem Namen (hervorgehoben wie die roten Kleinzeilen)
+  &__kunde {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+
+    // Trennzeichen zwischen Ort und Branche: neutral statt rot
+    .kunde-zeile__trenner {
+      color: var(--color-text-muted);
+    }
   }
 
   &__projekt {
@@ -229,7 +255,7 @@
 
     a {
       display: block;
-      padding: 0.15rem var(--space-sm);
+      padding: 0.3rem 0.65rem;
       line-height: 1.4;
       border: 1px solid var(--color-border);
       border-radius: 0.25rem;
