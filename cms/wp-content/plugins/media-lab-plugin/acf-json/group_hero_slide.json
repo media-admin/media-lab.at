@@ -3,7 +3,7 @@
     "title": "Hero Slide Details",
     "fields": [
         {
-            "key": "field_hero_subtitle",
+            "key": "field_pb_hero_subtitle",
             "label": "Subtitle",
             "name": "subtitle",
             "aria-label": "",

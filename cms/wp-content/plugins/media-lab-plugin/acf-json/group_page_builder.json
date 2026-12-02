@@ -25,7 +25,7 @@
                     "display": "block",
                     "sub_fields": [
                         {
-                            "key": "field_hero_title",
+                            "key": "field_pb_hero_title",
                             "label": "Title",
                             "name": "title",
                             "aria-label": "",
@@ -45,7 +45,7 @@
                             "append": ""
                         },
                         {
-                            "key": "field_hero_subtitle",
+                            "key": "field_pb_hero_subtitle",
                             "label": "Subtitle",
                             "name": "subtitle",
                             "aria-label": "",

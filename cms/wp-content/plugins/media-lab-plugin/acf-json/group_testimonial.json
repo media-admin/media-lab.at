@@ -63,7 +63,7 @@
             "append": ""
         },
         {
-            "key": "field_testimonial_rating",
+            "key": "field_pb_testimonial_rating",
             "label": "Rating",
             "name": "rating",
             "aria-label": "",
@@ -85,7 +85,7 @@
             "append": ""
         },
         {
-            "key": "field_testimonial_image",
+            "key": "field_pb_testimonial_image",
             "label": "Author Image",
             "name": "author_image",
             "aria-label": "",
