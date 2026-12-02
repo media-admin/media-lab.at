@@ -25,6 +25,13 @@ add_filter( 'register_taxonomy_args', function ( array $args, string $taxonomy )
     return $args;
 }, 99, 2 );
 
+// Der Agency Core fügt der Projektliste eine Spalte "Categories" (project_category) hinzu; hier
+// tragen Projekte dort keine Begriffe mehr (die Zuordnung läuft über die Leistungs-Kategorien).
+add_filter( 'manage_project_posts_columns', function ( array $columns ): array {
+    unset( $columns['taxonomy-project_category'] );
+    return $columns;
+}, 99 );
+
 /**
  * Slugs der Leistungs-Kategorien, die zu einer Leistungsseite gehören.
  *

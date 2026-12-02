@@ -377,23 +377,6 @@
             "default_value": ""
         },
         {
-            "key": "field_svp_refs_categories",
-            "label": "Projekt-Kategorien",
-            "name": "refs_categories",
-            "type": "taxonomy",
-            "instructions": "Aus dem Bereich „Projekte“. Leer = Kategorie mit demselben Slug wie diese Leistung. Ohne passende Projekte wird der Abschnitt nicht angezeigt.",
-            "taxonomy": "project_category",
-            "field_type": "checkbox",
-            "add_term": 0,
-            "save_terms": 0,
-            "load_terms": 0,
-            "return_format": "id",
-            "multiple": 0,
-            "allow_null": 0,
-            "bidirectional": 0,
-            "bidirectional_target": []
-        },
-        {
             "key": "field_svp_tab_testimonials",
             "label": "Kundenstimmen",
             "name": "",
@@ -552,5 +535,5 @@
     "active": true,
     "description": "Felder für single-service.php",
     "show_in_rest": 0,
-    "modified": 1796119540
+    "modified": 1796245283
 }
