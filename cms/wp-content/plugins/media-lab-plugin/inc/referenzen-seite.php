@@ -59,8 +59,8 @@ function medialab_referenzen_texte(): array {
 /**
  * Ziel des Buttons "Projekt besprechen".
  *
- * Vorläufig /kontakt/, bis die finale URL des Anfrageweges feststeht. Über den
- * Filter `medialab_referenzen_cta_url` anpassbar.
+ * /kontakt/ (von Markus am 02.12.2026 bestätigt). Über den Filter
+ * `medialab_referenzen_cta_url` anpassbar.
  */
 function medialab_referenzen_cta_url(): string {
     return (string) apply_filters( 'medialab_referenzen_cta_url', home_url( '/kontakt/' ) );

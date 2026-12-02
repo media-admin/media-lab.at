@@ -49,8 +49,9 @@ $ready = function_exists( 'medialab_get_projekt_detail' ) && function_exists( 'm
         : '';
     $eckdaten = array();
     // Je Eintrag: array( HTML, lang ). Kurze Angaben (Ort, Branche, Zeitraum) bekommen nur so viel Breite
-    // wie nötig, lange (Leistungen, Umgesetzt) teilen sich den Rest.
-    if ( $kunde['ort'] !== '' )    { $eckdaten[ $t['eckdaten_ort'] ]       = array( esc_html( $kunde['ort'] ), false ); }
+    // wie nötig, lange (Leistungen, Umsetzung) teilen sich den Rest.
+    $ort_text = medialab_projekt_ort_text( $kunde['ort'], $kunde['land'] );
+    if ( $ort_text !== '' )        { $eckdaten[ $t['eckdaten_ort'] ]       = array( esc_html( $ort_text ), false ); }
     if ( $d['branchen'] )          { $eckdaten[ $t['eckdaten_branche'] ]   = array( esc_html( implode( ', ', $d['branchen'] ) ), false ); }
     if ( $d['leistungen'] ) {
         $chips = '';

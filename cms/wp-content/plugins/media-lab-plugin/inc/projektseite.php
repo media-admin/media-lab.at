@@ -43,7 +43,7 @@ function medialab_projekt_texte(): array {
         'eckdaten_ort'      => 'Ort',
         'eckdaten_branche'  => 'Branche',
         'eckdaten_leistungen' => 'Leistungen',
-        'eckdaten_umgesetzt'  => 'Umgesetzt',
+        'eckdaten_umgesetzt'  => 'Umsetzung',
         'eckdaten_zeitraum' => 'Zeitraum',
         'eckdaten_schlagworte' => 'Schlagworte',
         'ausgangslage_h2'   => 'Ausgangslage',
@@ -54,6 +54,10 @@ function medialab_projekt_texte(): array {
         'abschluss_button'  => $referenzen['abschluss_button'] ?? 'Projekt besprechen',
         'galerie_label'     => 'Bildergalerie',
         'logo_link_sr'      => 'Website von %s öffnen (öffnet in neuem Tab)',
+        'seo_titel'         => '%s – Referenz | Media Lab',
+        'seo_beschreibung'  => 'Referenz %1$s: %2$s. Ein Projekt von Media Lab.',
+        'seo_und_mehr'      => 'und mehr',
+        'seo_beschreibung_kurz' => 'Referenz %1$s. Ein Projekt von Media Lab.',
         'vorschau_hinweis'  => 'Vorschau für angemeldete Benutzer: Dieses Projekt ist nicht freigegeben und für Besucher nicht sichtbar.',
     );
 
@@ -97,11 +101,12 @@ function medialab_projekt_freigegeben( int $post_id ): bool {
 function medialab_get_projekt_detail( int $post_id ): array {
     $kunde_id = (int) get_post_meta( $post_id, 'projekt_kunde', true );
 
-    $kunde = array( 'id' => 0, 'name' => '', 'ort' => '', 'logo_id' => null );
+    $kunde = array( 'id' => 0, 'name' => '', 'ort' => '', 'land' => '', 'logo_id' => null );
     if ( $kunde_id ) {
         $kunde['id']   = $kunde_id;
         $kunde['name'] = (string) ( get_post_meta( $kunde_id, 'logo_cpt_name', true ) ?: get_the_title( $kunde_id ) );
         $kunde['ort']  = (string) get_post_meta( $kunde_id, 'kunde_ort', true );
+        $kunde['land'] = trim( (string) get_post_meta( $kunde_id, 'kunde_land', true ) );
         if ( medialab_ref_flag_allows( get_post_meta( $kunde_id, 'kunde_freigabe_logo', true ) ) ) {
             $logo = (int) get_post_meta( $kunde_id, 'logo_cpt_image', true );
             $kunde['logo_id'] = $logo ?: null;
@@ -187,12 +192,26 @@ function medialab_projekt_galerie_ids( int $post_id, int $ausser = 0 ): array {
 }
 
 /**
+ * Ort für die Eckdaten: "Ort" oder "Ort, Land". Das Land erscheint nur, wenn es nicht Österreich ist
+ * (wie bei den Karten auf der Referenzen-Seite); ein leeres Land gilt als Österreich.
+ * Filter `medialab_projekt_land_anzeigen` ( bool $zeigen, string $land ) erlaubt, es immer zu zeigen.
+ */
+function medialab_projekt_ort_text( string $ort, string $land ): string {
+    $ort  = trim( $ort );
+    $land = trim( $land );
+    $zeigen = $land !== '' && $land !== 'Österreich';
+    $zeigen = (bool) apply_filters( 'medialab_projekt_land_anzeigen', $zeigen, $land );
+    $teile  = array_filter( array( $ort, $zeigen ? $land : '' ), function ( $t ) { return $t !== ''; } );
+    return implode( ', ', $teile );
+}
+
+/**
  * Ziel eines Leistungs-Chips auf der Projektseite (Hybrid):
  * Ist der Leistung (Kategorie "Leistungen") eine veröffentlichte Seite zugeordnet,
  * führt der Chip dorthin. Sonst bleibt der Referenzen-Filter das Ziel
  * (medialab_referenzen_filter_url). Auf den Karten der Referenzen-Seite filtern die Chips immer.
  *
- * Zuordnung: Feld "Leistungsseite" am Begriff (Medien > Leistungen bearbeiten).
+ * Zuordnung: Feld "Leistungsseite" am Begriff (Leistungs-Kategorien bearbeiten), Auswahl aus den Leistungen (Inhaltstyp service).
  * Filter `medialab_projekt_leistung_url` (Adresse, Slug, Name) erlaubt eine eigene Regel.
  */
 function medialab_projekt_leistung_url( string $slug, string $name = '' ): string {
@@ -224,7 +243,7 @@ add_action( 'acf/include_fields', function () {
                 'label'         => 'Leistungsseite',
                 'name'          => 'leistung_seite',
                 'type'          => 'post_object',
-                'post_type'     => array( 'page' ),
+                'post_type'     => array( 'service' ),
                 'return_format' => 'id',
                 'allow_null'    => 1,
                 'multiple'      => 0,
@@ -389,3 +408,119 @@ add_action( 'template_redirect', function () {
         exit;
     }
 }, 9 );
+
+// =============================================================================
+// 5. SEO: TITEL UND BESCHREIBUNG DER PROJEKTSEITE
+// =============================================================================
+
+/**
+ * Titel und Beschreibung der Projektseite (Muster, kein Feld pro Projekt nötig).
+ *
+ * Titel: "[Kunde] – Referenz | Media Lab" (ganzer Titel, wie die SEO-Titel der Leistungsseiten).
+ * Beschreibung: "Referenz [Kunde]: [Umsetzung, gekürzt]. Ein Projekt von Media Lab." (höchstens 155 Zeichen).
+ *
+ * Ausgabe:
+ *  - Media Lab SEO Toolkit ab 1.17.0 (Klasse MLT_SEO_Meta): Das Toolkit liest die Felder
+ *    _mlt_seo_title und _mlt_seo_description und gibt Titel, Meta-Beschreibung, Open Graph,
+ *    Twitter Cards und Schema aus. Ist beim Projekt nichts eingetragen, liefert dieses Plugin
+ *    das Muster auf der Projektseite als Wert dieser Felder (Filter get_post_metadata, nur im
+ *    Frontend, im Editor bleiben die Felder leer). Ein eingetragener Wert hat Vorrang.
+ *  - Ohne dieses Toolkit: Dieses Plugin gibt Titel und Meta-Beschreibung selbst aus
+ *    (nicht bei aktivem Yoast, Rank Math oder SEOPress).
+ *
+ * @return array{titel: string, beschreibung: string}
+ */
+function medialab_projekt_seo( int $post_id ): array {
+    $d    = medialab_get_projekt_detail( $post_id );
+    $t    = medialab_projekt_texte();
+    $name = $d['kunde']['name'] !== '' ? $d['kunde']['name'] : $d['title'];
+
+    $roh = $d['leistungen_text'] !== '' ? $d['leistungen_text'] : ( $d['aufgabe'] !== '' ? $d['aufgabe'] : implode( ', ', $d['leistungen'] ) );
+    $roh = trim( (string) preg_replace( '/\s+/u', ' ', $roh ) );
+    $roh = rtrim( $roh, " .,;:" );
+
+    $max = 155;
+    if ( $roh === '' ) {
+        $text = sprintf( $t['seo_beschreibung_kurz'], $name );
+    } else {
+        $rahmen = mb_strlen( sprintf( $t['seo_beschreibung'], $name, '' ) );
+        $platz  = max( 0, $max - $rahmen );
+        if ( mb_strlen( $roh ) > $platz ) {
+            // Bei Aufzählungen am letzten ganzen Eintrag kürzen ("…, Kuverts und mehr"), sonst am letzten Wort.
+            $mehr  = ' ' . $t['seo_und_mehr'];
+            $kopf  = mb_substr( $roh, 0, max( 0, $platz - mb_strlen( $mehr ) ) );
+            $komma = mb_strrpos( $kopf, ',' );
+            if ( $komma !== false && $komma > 0 ) {
+                $roh = mb_substr( $kopf, 0, $komma ) . $mehr;
+            } else {
+                $kopf  = mb_substr( $roh, 0, max( 0, $platz - 1 ) );
+                $leer  = mb_strrpos( $kopf, ' ' );
+                $roh   = rtrim( $leer ? mb_substr( $kopf, 0, $leer ) : $kopf, " .,;:" ) . '…';
+            }
+        }
+        $text = sprintf( $t['seo_beschreibung'], $name, $roh );
+    }
+
+    return array(
+        'titel'        => sprintf( $t['seo_titel'], $name ),
+        'beschreibung' => $text,
+    );
+}
+
+/** Wahr nur auf der Seite eines freigegebenen Projekts (die Vorschau nicht freigegebener Projekte bekommt kein Muster). */
+function medialab_projekt_seo_aktiv(): bool {
+    return ! is_admin() && is_singular( 'project' ) && medialab_projekt_freigegeben( (int) get_queried_object_id() );
+}
+
+/** Läuft ein anderes SEO-Plugin? Dann gibt dieses Plugin nichts aus. */
+function medialab_projekt_fremdes_seo_plugin(): bool {
+    return defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'SEOPRESS_VERSION' );
+}
+
+/** Übernimmt das Media Lab SEO Toolkit (ab 1.17.0, MLT_SEO_Meta) die Ausgabe? */
+function medialab_projekt_toolkit_aktiv(): bool {
+    return class_exists( 'MLT_SEO_Meta' ) && MLT_SEO_Meta::enabled();
+}
+
+/**
+ * Toolkit-Felder: Ohne eingetragenen Wert das Muster liefern (nur auf der Projektseite im Frontend).
+ * Der Rückgabewert null lässt WordPress den gespeicherten Wert lesen.
+ */
+add_filter( 'get_post_metadata', function ( $wert, $objekt_id, $schluessel, $einzeln ) {
+    static $laeuft = false;
+    if ( $wert !== null || $laeuft || ( $schluessel !== '_mlt_seo_title' && $schluessel !== '_mlt_seo_description' ) ) {
+        return $wert;
+    }
+    if ( ! medialab_projekt_toolkit_aktiv() || ! medialab_projekt_seo_aktiv() || (int) get_queried_object_id() !== (int) $objekt_id ) {
+        return $wert;
+    }
+    $laeuft = true;
+    $eigener = trim( (string) get_post_meta( $objekt_id, $schluessel, true ) );
+    $laeuft = false;
+    if ( $eigener !== '' ) {
+        return $wert;
+    }
+    $seo   = medialab_projekt_seo( (int) $objekt_id );
+    $muster = $schluessel === '_mlt_seo_title' ? $seo['titel'] : $seo['beschreibung'];
+    return $einzeln ? $muster : array( $muster );
+}, 10, 4 );
+
+// Eigene Ausgabe nur ohne das Toolkit (siehe oben).
+function medialab_projekt_eigene_seo_ausgabe(): bool {
+    return ! medialab_projekt_toolkit_aktiv() && ! medialab_projekt_fremdes_seo_plugin() && medialab_projekt_seo_aktiv();
+}
+
+add_filter( 'document_title_parts', function ( $parts ) {
+    if ( medialab_projekt_eigene_seo_ausgabe() ) {
+        return array( 'title' => medialab_projekt_seo( (int) get_queried_object_id() )['titel'] );
+    }
+    return $parts;
+} );
+
+add_action( 'wp_head', function () {
+    if ( ! medialab_projekt_eigene_seo_ausgabe() ) {
+        return;
+    }
+    $seo = medialab_projekt_seo( (int) get_queried_object_id() );
+    echo '<meta name="description" content="' . esc_attr( $seo['beschreibung'] ) . '">' . "\n";
+}, 1 );
