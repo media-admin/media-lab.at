@@ -1,0 +1,51 @@
+@use '../abstracts' as *;
+
+// ==========================================================================
+// Agency-Core-Blöcke: projektspezifische Anpassungen
+// Das Plugin-CSS (blocks.css) wird nach dem Theme geladen. Die Selektoren
+// hier sind bewusst spezifischer, damit sie gewinnen. Der Core bleibt
+// unverändert.
+// ==========================================================================
+
+// ── CTA-Banner: Lesbarkeit auf Primär- und Dunkel-Hintergrund ─────────
+.ml-block-cta-banner {
+  &.ml-cta-banner--primary,
+  &.ml-cta-banner--dark {
+    .ml-cta-banner__title,
+    .ml-cta-banner__text {
+      color:   var(--hl-on-dark);
+      opacity: 1;                     // Plugin setzt zusätzlich .85
+    }
+  }
+
+  // Button auf rotem Grund: weiße Fläche, Text in Primärfarbe (WCAG-Kontrast)
+  &.ml-cta-banner--primary .ml-cta-banner__actions .btn--primary {
+    background:   var(--hl-on-dark);
+    border-color: var(--hl-on-dark);
+    color:        var(--color-primary);
+
+    &:hover,
+    &:focus-visible {
+      background:   transparent;
+      border-color: var(--hl-on-dark);
+      color:        var(--hl-on-dark);
+    }
+  }
+}
+
+
+// ── Kachel-Raster: Icon-Farbe mit Kontrast im Dark Mode ───────────────
+.ml-block-tile-grid .ml-tile__icon {
+  color: var(--hl-accent);
+}
+
+// ── Icon-Text: Icon-Farbe mit Kontrast im Dark Mode ───────────────────
+.ml-block-icon-text .ml-icon-text__icon {
+  color: var(--hl-accent);
+}
+
+// ── Schritte: Nummern in DIN ──────────────────────────────────────────
+.ml-block-steps .ml-step::before {
+  font-family: $font-data;
+  font-weight: 700;
+}

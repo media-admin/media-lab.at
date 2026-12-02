@@ -102,7 +102,7 @@
 
     a#{&}__contact-item:hover,
     a#{&}__contact-item:focus-visible {
-        color: $color-primary;
+        color: var(--hl-accent);
     }
 
     &__social {
@@ -121,7 +121,7 @@
             transition:      color 0.2s ease;
 
             &:hover,
-            &:focus-visible { color: $color-primary; }
+            &:focus-visible { color: var(--hl-accent); }
         }
     }
 
@@ -243,7 +243,7 @@
         text-decoration: none;
         transition:      color 0.2s ease;
 
-        &:hover { color: $color-primary; }
+        &:hover { color: var(--hl-accent); }
 
         &:focus-visible {
             outline:        2px solid $color-primary;
@@ -302,7 +302,7 @@
 
         &.current-menu-item > a,
         &.current_page_item > a {
-            color: $color-primary;
+            color: var(--hl-accent);
         }
     }
 
@@ -313,7 +313,7 @@
         transition:      color 0.2s ease;
         white-space:     nowrap;
 
-        &:hover { color: $color-primary; }
+        &:hover { color: var(--hl-accent); }
 
         &:focus-visible {
             outline:        2px solid $color-primary;
@@ -387,7 +387,7 @@
 
         &:hover,
         &:focus-visible {
-            color: var(--color-primary);
+            color: var(--hl-accent);
             text-decoration: underline;
         }
     }
@@ -419,7 +419,7 @@
 
         &:hover,
         &:focus-visible {
-            color: var(--color-primary);
+            color: var(--hl-accent);
             text-decoration: underline;
         }
     }

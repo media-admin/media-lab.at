@@ -45,6 +45,7 @@ while ( have_posts() ) :
     $after_pr = $f( 'after_price_content' );
     $c_title  = trim( (string) $f( 'closing_title' ) );
     $c_text   = trim( (string) $f( 'closing_text' ) );
+    $hl_tags  = [ 'em' => [] ];   // Hervorhebung in Überschriften: <em>Wort</em>
 
     $btn_html = static function ( array $btn, $class = 'btn btn--primary' ) {
         printf(
@@ -63,11 +64,11 @@ while ( have_posts() ) :
     <article id="post-<?php the_ID(); ?>" <?php post_class( 'service__article' ); ?>>
 
         <?php /* ── Kopfbereich ──────────────────────────────────────── */ ?>
-        <header class="service-hero<?php echo $hero_img ? ' service-hero--has-image' : ''; ?>">
+        <header class="service-hero has-shapes<?php echo $hero_img ? ' service-hero--has-image' : ''; ?>">
             <div class="container service-hero__inner">
                 <div class="service-hero__text">
-                    <p class="service-hero__eyebrow"><?php the_title(); ?></p>
-                    <h1 class="service-hero__title"><?php echo esc_html( $headline !== '' ? $headline : get_the_title() ); ?></h1>
+                    <p class="service-hero__eyebrow hl-eyebrow"><?php the_title(); ?></p>
+                    <h1 class="service-hero__title hl-display"><?php echo wp_kses( $headline !== '' ? $headline : get_the_title(), $hl_tags ); ?></h1>
                     <?php if ( $lead ) : ?>
                         <div class="service-hero__lead"><?php echo wp_kses_post( wpautop( $lead ) ); ?></div>
                     <?php endif; ?>
@@ -108,7 +109,7 @@ while ( have_posts() ) :
         <section class="service-section service-prices">
             <div class="container">
                 <?php if ( $t = $f( 'price_heading' ) ) : ?>
-                    <h2 class="service-section__title"><?php echo esc_html( $t ); ?></h2>
+                    <h2 class="service-section__title"><?php echo wp_kses( $t, $hl_tags ); ?></h2>
                 <?php endif; ?>
                 <?php if ( $t = $f( 'price_lead' ) ) : ?>
                     <p class="service-section__lead"><?php echo esc_html( $t ); ?></p>
@@ -185,7 +186,7 @@ while ( have_posts() ) :
         <section id="ablauf" class="service-section service-process">
             <div class="container">
                 <?php if ( $t = $f( 'process_heading' ) ) : ?>
-                    <h2 class="service-section__title"><?php echo esc_html( $t ); ?></h2>
+                    <h2 class="service-section__title"><?php echo wp_kses( $t, $hl_tags ); ?></h2>
                 <?php endif; ?>
 
                 <ol class="service-process__list">
@@ -220,7 +221,7 @@ while ( have_posts() ) :
         <section class="service-section service-refs">
             <div class="container">
                 <?php if ( $heading = $f( 'refs_heading' ) ) : ?>
-                    <h2 class="service-section__title"><?php echo esc_html( $heading ); ?></h2>
+                    <h2 class="service-section__title"><?php echo wp_kses( $heading, $hl_tags ); ?></h2>
                 <?php endif; ?>
 
                 <div class="service-refs__grid">
@@ -251,7 +252,7 @@ while ( have_posts() ) :
         <section class="service-section service-quotes">
             <div class="container">
                 <?php if ( $heading = $f( 'testimonials_heading' ) ) : ?>
-                    <h2 class="service-section__title"><?php echo esc_html( $heading ); ?></h2>
+                    <h2 class="service-section__title"><?php echo wp_kses( $heading, $hl_tags ); ?></h2>
                 <?php endif; ?>
 
                 <div class="service-quotes__grid">
@@ -277,7 +278,7 @@ while ( have_posts() ) :
         <section class="service-section service-faq">
             <div class="container">
                 <?php if ( $t = $f( 'faq_heading' ) ) : ?>
-                    <h2 class="service-section__title"><?php echo esc_html( $t ); ?></h2>
+                    <h2 class="service-section__title"><?php echo wp_kses( $t, $hl_tags ); ?></h2>
                 <?php endif; ?>
 
                 <div class="service-faq__list">
@@ -296,7 +297,7 @@ while ( have_posts() ) :
         <?php if ( $c_title !== '' ) : ?>
         <section class="service-section service-closing">
             <div class="container">
-                <h2 class="service-closing__title"><?php echo esc_html( $c_title ); ?></h2>
+                <h2 class="service-closing__title"><?php echo wp_kses( $c_title, $hl_tags ); ?></h2>
                 <?php if ( $c_text !== '' ) : ?>
                     <p class="service-closing__text"><?php echo esc_html( $c_text ); ?></p>
                 <?php endif; ?>

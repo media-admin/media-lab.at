@@ -44,7 +44,7 @@
     text-decoration: none;
     flex-shrink:     0;
 
-    &:hover { color: $color-primary; }
+    &:hover { color: var(--hl-accent); }
 
     &:focus-visible {
         outline:        2px solid $color-primary;
@@ -88,7 +88,7 @@
             white-space:     nowrap;
             transition:      color 0.2s ease;
 
-            &:hover { color: $color-primary; }
+            &:hover { color: var(--hl-accent); }
 
             &:focus-visible {
                 outline:        2px solid $color-primary;
@@ -100,7 +100,7 @@
         &.current-menu-item > a,
         &.current-menu-parent > a,
         &.current-menu-ancestor > a {
-            color:       $color-primary;
+            color:       var(--hl-accent);
             font-weight: 600;
         }
 
@@ -165,7 +165,7 @@
 
                 &:hover {
                     background:   var(--color-hover-bg);
-                    color:        $color-primary;
+                    color:        var(--hl-accent);
                     padding-left: $spacing-5;
                 }
 
@@ -176,7 +176,7 @@
             }
 
             &.current-menu-item > a {
-                color:       $color-primary;
+                color:       var(--hl-accent);
                 font-weight: 600;
             }
 
@@ -229,7 +229,7 @@
             padding:   $spacing-2 $spacing-3;
 
             &:hover {
-                color:        $color-primary;
+                color:        var(--hl-accent);
                 padding-left: $spacing-4;
             }
         }
@@ -440,7 +440,7 @@
 
         &.current-menu-item > a,
         &.current_page_item > a {
-            color:       $color-primary;
+            color:       var(--hl-accent);
             font-weight: 600;
         }
     }
@@ -454,7 +454,7 @@
         transition:      color 0.2s ease, background 0.2s ease;
 
         &:hover {
-            color:      $color-primary;
+            color:      var(--hl-accent);
             background: var(--color-hover-bg);
         }
 
@@ -583,7 +583,7 @@
 
         &.current-menu-item > a,
         &.current_page_item > a {
-            color: $color-primary;
+            color: var(--hl-accent);
         }
 
         &.menu-item-has-children {
@@ -617,7 +617,7 @@
         align-items:     center;
         padding:         $spacing-1 0;
 
-        &:hover { color: $color-primary; }
+        &:hover { color: var(--hl-accent); }
 
         &:focus-visible {
             outline:        2px solid $color-primary;
@@ -656,7 +656,7 @@
 
                 &:hover {
                     background: var(--color-hover-bg);
-                    color:      $color-primary;
+                    color:      var(--hl-accent);
                 }
             }
 
@@ -816,7 +816,7 @@
     transition:      color 0.2s ease, background 0.2s ease;
 
     &:hover {
-        color:      $color-primary;
+        color:      var(--hl-accent);
         background: var(--color-hover-bg);
     }
 

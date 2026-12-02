@@ -1,0 +1,49 @@
+@use '../abstracts' as *;
+
+// ==========================================================================
+// Hero-Block (Agency Core): Headline-Stile
+// Prefix .ml-block-hero erhöht die Spezifität, weil das Plugin-CSS
+// (blocks.css) nach dem Theme geladen wird und sonst gewinnt.
+// ==========================================================================
+
+.ml-block-hero {
+  .ml-hero__title {
+    font-size:      clamp(2.75rem, 1.5rem + 5vw, 5rem);
+    line-height:    1.02;
+    letter-spacing: -0.015em;
+
+    em {
+      color: var(--hl-accent-on-dark);   // Hero liegt auf dunklem Overlay
+    }
+  }
+
+  .ml-hero__kicker {
+    display:        inline-flex;
+    align-items:    center;
+    gap:            var(--space-xs);
+    font-family:    $font-data;
+    font-size:      var(--text-sm);
+    font-weight:    $font-weight-medium;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color:          var(--hl-accent-on-dark);
+    opacity:        1;                   // Plugin setzt .8
+
+    &::before {
+      content:    '';
+      flex:       none;
+      width:      2.4em;
+      height:     2px;
+      background: currentColor;
+    }
+  }
+
+  // Bei zentriertem Hero die Linie beidseitig
+  &.ml-hero--center .ml-hero__kicker::after {
+    content:    '';
+    flex:       none;
+    width:      2.4em;
+    height:     2px;
+    background: currentColor;
+  }
+}
