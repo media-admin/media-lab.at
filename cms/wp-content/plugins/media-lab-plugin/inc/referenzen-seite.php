@@ -421,9 +421,10 @@ function medialab_render_projekt_karte( array $projekt, array $texte ): string {
  * Logo-Reihe: eine gemeinsame Reihe, ohne Gruppenüberschriften.
  * Alternativtext je Logo: "Logo [Firmenname]".
  *
+ * @param bool $mit_links Ob ein Logo zum Projekt des Kunden führt (Standard: ja, wie auf der Referenzen-Seite).
  * @return string HTML; leer, wenn kein Logo freigegeben ist.
  */
-function medialab_render_referenzen_logos(): string {
+function medialab_render_referenzen_logos( bool $mit_links = true ): string {
     // Logo führt zum Projekt des Kunden, falls es ein sichtbares Projekt gibt.
     $ziele = array();
     foreach ( medialab_get_referenz_projekte() as $projekt ) {
@@ -443,7 +444,7 @@ function medialab_render_referenzen_logos(): string {
         if ( $bild === '' ) {
             continue;
         }
-        if ( ! empty( $ziele[ $logo['id'] ] ) ) {
+        if ( $mit_links && ! empty( $ziele[ $logo['id'] ] ) ) {
             $bild = '<a class="referenzen-logos__link" href="' . esc_url( $ziele[ $logo['id'] ] ) . '" aria-label="' . esc_attr( $texte['projekt_button'] . ': ' . $logo['name'] ) . '">' . $bild . '</a>';
         }
         $zeilen[] = $bild;
