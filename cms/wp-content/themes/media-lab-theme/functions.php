@@ -80,6 +80,7 @@ add_action('after_setup_theme', 'customtheme_setup');
  */
 require_once get_template_directory() . '/inc/enqueue.php';
 require_once get_template_directory() . '/inc/performance.php';
+require_once get_template_directory() . '/inc/font-preload.php';
 require_once get_template_directory() . '/inc/shortcode-overrides.php';
 
 
@@ -87,6 +88,7 @@ require_once get_template_directory() . '/inc/shortcode-overrides.php';
 $optional_components = array(
     'walker-nav-menu.php',
     'helpers.php',
+    'icons.php',         // Projekt-Icon-Set "noun" für den Kachel-Block (Agency Core)
     'footer.php',        // Footer: Kontaktblock, Social-Links, Menüspalten, Widget-Bereich
     'woocommerce.php',
     'woocommerce-emails.php',

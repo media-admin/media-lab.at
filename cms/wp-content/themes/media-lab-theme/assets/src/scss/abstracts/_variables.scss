@@ -273,8 +273,9 @@ $color-border:         var(--color-border);
 //    In Components: CSS Custom Properties (--text-*) bevorzugen.
 // ─────────────────────────────────────────────────────────────────
 
-$font-primary:   'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-$font-secondary: 'Merriweather', Georgia, serif;
+$font-primary: 'URW Dock', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-heading: 'Aleo', Georgia, 'Times New Roman', serif;
+$font-data:    'URW DIN', 'URW Dock', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 
 // Statische Skala (für Kontexte wo clamp() nicht passt, z.B. Icons, Badges)
 $font-size-xs:   12px;

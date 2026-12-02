@@ -1,4 +1,61 @@
 /* === FONTS === */
+/* Media Lab Font Set 2026 – selbst gehostet (WOFF2), je Schnitt Latin + Latin-Extended
+   Überschriften: Aleo · Fließtext: URW Dock · Tabellen/Daten/Bildunterschriften: URW DIN
+   Ordner: assets/fonts/aleo, assets/fonts/urw-dock, assets/fonts/urw-din */
+
+$font-path: '../../fonts/' !default;
+
+$unicode-latin: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+$unicode-latin-ext: 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF';
+
+@mixin font-face-split($family, $folder, $file, $weight, $style: normal) {
+	@font-face {
+		font-family: $family;
+		font-style: $style;
+		font-weight: $weight;
+		font-display: swap;
+		src: url('#{$font-path}#{$folder}/#{$file}-latin-ext.woff2') format('woff2');
+		unicode-range: #{$unicode-latin-ext};
+	}
+
+	@font-face {
+		font-family: $family;
+		font-style: $style;
+		font-weight: $weight;
+		font-display: swap;
+		src: url('#{$font-path}#{$folder}/#{$file}-latin.woff2') format('woff2');
+		unicode-range: #{$unicode-latin};
+	}
+}
+
+/* --- ALEO (Überschriften) --- */
+@include font-face-split('Aleo', 'aleo', 'aleo-600', 600);
+@include font-face-split('Aleo', 'aleo', 'aleo-700', 700);
+@include font-face-split('Aleo', 'aleo', 'aleo-400i', 400, italic);
+@include font-face-split('Aleo', 'aleo', 'aleo-700i', 700, italic);
+/* --- / ALEO --- */
+
+
+/* --- URW DOCK (Fließtext) --- */
+@include font-face-split('URW Dock', 'urw-dock', 'urw-dock-400', 400);
+@include font-face-split('URW Dock', 'urw-dock', 'urw-dock-400i', 400, italic);
+@include font-face-split('URW Dock', 'urw-dock', 'urw-dock-500', 500);
+@include font-face-split('URW Dock', 'urw-dock', 'urw-dock-700', 700);
+/* --- / URW DOCK --- */
+
+
+/* --- URW DIN (Tabellen, Daten, Bildunterschriften) --- */
+@include font-face-split('URW DIN', 'urw-din', 'urw-din-400', 400);
+@include font-face-split('URW DIN', 'urw-din', 'urw-din-500', 500);
+@include font-face-split('URW DIN', 'urw-din', 'urw-din-700', 700);
+/* --- / URW DIN --- */
+
+
+/* ==========================================================================
+   LEGACY (Starter-Kit-Standard) – unverändert aus der bisherigen Datei übernommen.
+   Lobster, Blenda Script und Work Sans entfernen, sobald sie nirgends mehr
+   verwendet werden. FontAwesome bleibt für die Icons.
+   ========================================================================== */
 
 /* --- LOBSTER --- */
 

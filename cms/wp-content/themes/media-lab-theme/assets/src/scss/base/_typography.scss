@@ -29,7 +29,9 @@ body {
 // ─────────────────────────────────────────────────────────────────
 
 h1, h2, h3, h4, h5, h6 {
+  font-family:   $font-heading;     // Aleo
   font-weight:   $font-weight-bold;
+  letter-spacing: -0.01em;
   line-height:   $line-height-tight;
   margin-bottom: var(--space-md);   // fluid statt fixem $spacing-3
   color:         var(--color-text);
@@ -43,6 +45,20 @@ h3 { font-size: var(--text-4xl); }  // clamp(28px → 32px)
 h4 { font-size: var(--text-2xl); }  // clamp(20px → 24px)
 h5 { font-size: var(--text-xl);  }  // clamp(18px → 20px)
 h6 { font-size: var(--text-lg);  }  // clamp(16px → 18px)
+
+
+// ─────────────────────────────────────────────────────────────────
+// DATA TEXT – Tabellen, Bildunterschriften, Metadaten (URW DIN)
+// ─────────────────────────────────────────────────────────────────
+
+table,
+caption,
+figcaption,
+.wp-element-caption,
+.text-data {
+  font-family:           $font-data;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;   // Tabellenziffern für Preise/Mengen
+}
 
 
 // ─────────────────────────────────────────────────────────────────
@@ -182,3 +198,228 @@ hr {
 .font-medium   { font-weight: $font-weight-medium;   }
 .font-semibold { font-weight: $font-weight-semibold; }
 .font-bold     { font-weight: $font-weight-bold;     }
+
+
+// ─────────────────────────────────────────────────────────────────
+// HEADLINE STYLES
+// A  Kursiv-Akzent + Eyebrow   (.hl-accent, em, .hl-eyebrow, .hl-display)
+// B  Marker + Logo-Dreiecke    (.hl-mark, .has-shapes)
+// C  Outline-Element + Mix     (.hl-outline, .hl-light)
+// D  Dunkle Kachel + Ticker    (.hl-dark, .hl-ticker)
+//
+// Farben nur über Tokens. Die --hl-* Variablen unten verweisen auf die
+// Projekt-Tokens; nur --color-dark und --color-on-dark sind neu und haben
+// Fallbacks (Anthrazit = --color-text, Weiß). Bei der Token-Umstellung des
+// Farbkonzepts hier die beiden Zeilen auf die echten Tokens setzen.
+// ─────────────────────────────────────────────────────────────────
+
+:root {
+  --hl-accent:         var(--color-primary);
+  --hl-ink:            var(--color-text);
+  --hl-dark:           color-mix(in srgb, black 75%, white);
+  --hl-on-dark:        white;
+  --hl-accent-on-dark: color-mix(in srgb, var(--color-primary) 70%, var(--hl-on-dark));
+}
+
+// Dark Mode: helleres Rot für Text (WCAG AA auf dunklem Grund)
+[data-theme='dark'] {
+  --hl-accent: color-mix(in srgb, var(--color-primary) 55%, white);
+}
+
+
+// ── A · Kursiv-Akzent + Eyebrow ──────────────────────────────────
+// Markup: <h1>Werbung, die <em>auffällt</em> & verkauft.</h1>
+
+h1 em,
+h2 em,
+h3 em,
+h4 em,
+.hl-accent {
+  font-style: italic;
+  color:      var(--hl-accent);
+}
+
+// Markup: <span class="hl-eyebrow">01 · Leistungen</span>
+.hl-eyebrow {
+  display:        inline-flex;
+  align-items:    center;
+  gap:            var(--space-xs);
+  margin-bottom:  var(--space-md);
+  font-family:    $font-data;
+  font-size:      var(--text-sm);
+  font-weight:    $font-weight-medium;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color:          var(--hl-accent);
+
+  &::before {
+    content:    '';
+    width:      2.4em;
+    height:     2px;
+    background: currentColor;
+  }
+}
+
+// Große Seitenüberschrift (Hero, Top-Headline)
+.hl-display {
+  font-size:      clamp(2.75rem, 1.5rem + 5vw, 5rem);
+  line-height:    1.02;
+  letter-spacing: -0.015em;
+}
+
+
+// ── B · Marker + Logo-Dreiecke ───────────────────────────────────
+// Markup: <h1>Ihr Logo, <span class="hl-mark"><em>überall</em></span> sichtbar.</h1>
+
+.hl-mark {
+  padding:          0 0.1em;
+  background-image: linear-gradient(
+    transparent 62%,
+    color-mix(in srgb, var(--hl-accent) 22%, transparent) 62%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break:        clone;
+}
+
+// Dreiecks-Motiv aus dem Logo als Hintergrund eines Abschnitts oder einer Kachel
+// Markup: <section class="has-shapes">…</section>
+.has-shapes {
+  position:  relative;
+  overflow:  hidden;
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content:        '';
+    position:       absolute;
+    z-index:        -1;
+    aspect-ratio:   1;
+    pointer-events: none;
+  }
+
+  &::before {
+    top:        -8%;
+    right:      -4%;
+    width:      clamp(10rem, 28vw, 19rem);
+    background: var(--hl-accent);
+    opacity:    0.08;
+    clip-path:  polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  &::after {
+    bottom:     -12%;
+    right:      8%;
+    width:      clamp(7rem, 20vw, 13rem);
+    background: var(--hl-ink);
+    opacity:    0.06;
+    clip-path:  polygon(50% 0, 100% 100%, 0 100%);
+  }
+}
+
+
+// ── C · Outline-Element + Gewichtsmix ────────────────────────────
+// Markup: <span class="hl-outline">360°</span>
+//         <h2><span class="hl-light">Marketing</span> aus einer Hand.</h2>
+
+.hl-outline {
+  display:             block;
+  font-family:         $font-heading;
+  font-weight:         $font-weight-bold;
+  font-size:           clamp(5rem, 2rem + 14vw, 9.5rem);
+  line-height:         0.9;
+  letter-spacing:      -0.03em;
+  color:               transparent;
+  -webkit-text-stroke: 2px var(--hl-accent);
+
+  @supports not (-webkit-text-stroke: 1px) {
+    color: var(--hl-accent);
+  }
+}
+
+.hl-light {
+  font-style:  italic;
+  font-weight: 400;
+}
+
+
+// ── D · Dunkle Kachel + Ticker-Band ──────────────────────────────
+// Markup: <section class="hl-dark"> … </section>
+
+.hl-dark {
+  background: var(--hl-dark);
+  color:      var(--hl-on-dark);
+
+  h1, h2, h3, h4, h5, h6, p {
+    color: inherit;
+  }
+
+  h1 em,
+  h2 em,
+  h3 em,
+  h4 em,
+  .hl-accent {
+    color: var(--hl-accent-on-dark);
+  }
+
+  .hl-eyebrow {
+    color: var(--hl-on-dark);
+
+    &::before {
+      background: var(--hl-accent);
+    }
+  }
+}
+
+// Laufband. Inhalt im Track ZWEIMAL einfügen (nahtlose Schleife), die zweite
+// Hälfte mit aria-hidden="true".
+// Markup:
+// <div class="hl-ticker"><div class="hl-ticker__track">
+//   <span class="hl-ticker__item">Textilien</span> … (alle Einträge)
+//   <span class="hl-ticker__item" aria-hidden="true">Textilien</span> … (Wiederholung)
+// </div></div>
+.hl-ticker {
+  contain:     inline-size;   // Track-Breite darf Grid/Flex-Eltern nicht aufweiten
+  overflow:    hidden;
+  padding:     var(--space-xs) 0;
+  white-space: nowrap;
+  background:  var(--hl-accent);
+  color:       var(--hl-on-dark);
+
+  &__track {
+    display:   flex;
+    width:     max-content;
+    animation: hl-ticker 40s linear infinite;
+  }
+
+  &:hover &__track {
+    animation-play-state: paused;
+  }
+
+  &__item {
+    flex:        none;
+    font-family: $font-heading;
+    font-style:  italic;
+    font-size:   var(--text-2xl);
+
+    &::after {
+      content:     '·';
+      padding:     0 var(--space-lg);
+      font-style:  normal;
+      font-weight: $font-weight-bold;
+    }
+  }
+}
+
+@keyframes hl-ticker {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-ticker {
+    overflow-x: auto;
+  }
+
+  .hl-ticker__track {
+    animation: none;
+  }
+}
