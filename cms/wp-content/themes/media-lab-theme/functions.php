@@ -94,6 +94,7 @@ $optional_components = array(
     'woocommerce-emails.php',
     'service.php',
     'service-icons.php', // Leistungs-Icons: Feld "Icon" an der Leistung, Ausgabe in Kopf und Übersicht
+    'tile-services.php', // Kacheln (Agency Core) aus den Leistungen befüllen: Icon, Titel, Text, wenn leer
     'acf-welcome.php',   // ACF-Felder: Welcome Page
     'welcome-mode.php',  // Weiterleitung: Welcome Mode (auskommentieren zum Deaktivieren)
 );
