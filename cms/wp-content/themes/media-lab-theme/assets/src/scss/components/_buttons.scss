@@ -58,7 +58,7 @@
     &--outline {
         background:   transparent;
         border-color: $color-primary;
-        color:        $color-primary;
+        color:        var(--hl-accent);
 
         &:hover {
             background: $color-primary;
@@ -89,7 +89,7 @@
 
         &:hover {
             border-color: $color-primary;
-            color:        $color-primary;
+            color:        var(--hl-accent);
         }
     }
 

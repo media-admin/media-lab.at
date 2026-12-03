@@ -95,7 +95,7 @@
     display:         flex;
     align-items:     center;
     justify-content: center;
-    color:           $color-primary;
+    color:           var(--hl-accent);
     transition:      $transition-base;
     text-decoration: none;
 
@@ -128,7 +128,7 @@
   }
 
   &__role {
-    color:          $color-primary;
+    color:          var(--hl-accent);
     font-size:      var(--text-sm);
     font-weight:    600;
     margin-bottom:  $spacing-3;

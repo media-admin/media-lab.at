@@ -87,7 +87,7 @@ small {
 // ─────────────────────────────────────────────────────────────────
 
 a {
-  color:      var(--color-primary);
+  color:      var(--hl-accent);
   transition: color 0.15s ease;
 
   &:hover {
@@ -192,7 +192,7 @@ hr {
 
 .text-muted   { color: var(--color-text-muted); }
 .text-light   { color: var(--color-text-light); }
-.text-primary { color: var(--color-primary);    }
+.text-primary { color: var(--hl-accent);    }
 
 .font-normal   { font-weight: $font-weight-normal;   }
 .font-medium   { font-weight: $font-weight-medium;   }

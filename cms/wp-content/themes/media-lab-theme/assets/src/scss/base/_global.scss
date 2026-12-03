@@ -45,7 +45,7 @@ body {
 
 // Links
 a {
-  color: $color-primary;
+  color: var(--hl-accent);
   
   &:hover {
     color: $color-primary-darker;

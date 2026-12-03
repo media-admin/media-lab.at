@@ -37,7 +37,7 @@ $single-layout-max-width: none !default;
     display:        inline-block;
     padding:        4px $spacing-3;
     background:     rgba($color-primary, 0.1);
-    color:          $color-primary;
+    color:          var(--hl-accent);
     border-radius:  $radius-full;
     font-size:      var(--text-sm);
     font-weight:    $font-weight-semibold;
@@ -82,7 +82,7 @@ $single-layout-max-width: none !default;
     font-weight:     $font-weight-semibold;
     text-decoration: none;
 
-    &:hover { color: $color-primary; }
+    &:hover { color: var(--hl-accent); }
 }
 
 .single-post__meta-sep { color: var(--color-border); }
@@ -138,7 +138,7 @@ $single-layout-max-width: none !default;
     li  { margin-bottom: $spacing-1; }
 
     a {
-        color:                $color-primary;
+        color:                var(--hl-accent);
         text-decoration:      underline;
         text-underline-offset: 3px;
         &:hover { text-decoration: none; }
@@ -228,7 +228,7 @@ $single-layout-max-width: none !default;
     text-decoration: none;
     transition:     border-color $transition-base, color $transition-base;
 
-    &:hover { border-color: $color-primary; color: $color-primary; }
+    &:hover { border-color: $color-primary; color: var(--hl-accent); }
 }
 
 // ── Autor-Box ─────────────────────────────────────────────────────────────────
@@ -270,7 +270,7 @@ $single-layout-max-width: none !default;
     font-weight: $font-weight-bold;
     margin:      0 0 $spacing-2;
 
-    a { color: var(--color-text); text-decoration: none; &:hover { color: $color-primary; } }
+    a { color: var(--color-text); text-decoration: none; &:hover { color: var(--hl-accent); } }
 }
 
 .author-box__bio {

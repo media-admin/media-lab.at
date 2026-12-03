@@ -166,7 +166,7 @@
   transition: color $transition-base;
   color: var(--color-text);
 
-  &:hover  { color: $color-primary; }
+  &:hover  { color: var(--hl-accent); }
   &:disabled { opacity: 0.3; cursor: not-allowed; }
 }
 

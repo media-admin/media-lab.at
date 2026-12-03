@@ -54,7 +54,7 @@
     flex-shrink: 0;
 
     &:hover {
-        color: $color-primary;
+        color: var(--hl-accent);
     }
 
     svg {
@@ -88,14 +88,14 @@
     transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 
     &:hover {
-        color: $color-primary;
+        color: var(--hl-accent);
         text-decoration: none;
     }
 }
 
 // Aktiver Eintrag (gesetzt per Scrollspy-JS)
 .toc__item.is-active > .toc__link {
-    color: $color-primary;
+    color: var(--hl-accent);
     border-left-color: $color-primary;
     background-color: rgba($color-primary, 0.06);
     font-weight: $font-weight-medium;

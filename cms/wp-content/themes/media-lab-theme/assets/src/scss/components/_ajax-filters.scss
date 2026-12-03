@@ -55,7 +55,7 @@
   &__reset {
     background:    transparent;
     border:        none;
-    color:         $color-primary;
+    color:         var(--hl-accent);
     font-size:     var(--text-sm);
     font-weight:   $font-weight-semibold;
     cursor:        pointer;
@@ -101,7 +101,7 @@
     gap:             0.5rem;
     padding:         0.5rem 0.75rem;
     background:      rgba($color-primary, 0.1);
-    color:           $color-primary;
+    color:           var(--hl-accent);
     border:          1px solid rgba($color-primary, 0.2);
     border-radius:   $radius-full;
     font-size:       var(--text-sm);
@@ -146,7 +146,7 @@
     font-size: var(--text-base);
     color:     $color-text-muted;
 
-    &-number { font-weight: $font-weight-bold; color: $color-primary; }
+    &-number { font-weight: $font-weight-bold; color: var(--hl-accent); }
   }
 
   &__sort {
@@ -446,7 +446,7 @@
     &:hover {
       background:   rgba($color-primary, 0.1);
       border-color: $color-primary;
-      color:        $color-primary;
+      color:        var(--hl-accent);
     }
 
     &.is-active {
@@ -530,7 +530,7 @@
     font-weight: $font-weight-bold;
     margin:      0;
 
-    a { color: $color-text; text-decoration: none; &:hover { color: $color-primary; } }
+    a { color: $color-text; text-decoration: none; &:hover { color: var(--hl-accent); } }
   }
 
   &__excerpt { font-size: var(--text-sm); color: $color-text-muted; line-height: 1.6; flex-grow: 1; }
@@ -539,7 +539,7 @@
     display:         inline-flex;
     align-items:     center;
     gap:             0.5rem;
-    color:           $color-primary;
+    color:           var(--hl-accent);
     text-decoration: none;
     font-weight:     $font-weight-semibold;
     font-size:       var(--text-sm);

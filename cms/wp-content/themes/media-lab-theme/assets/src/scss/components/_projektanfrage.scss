@@ -76,7 +76,7 @@
 
     .ff-el-is-required.asterisk-right label::after,
     .ff-el-is-required.asterisk-left label::before {
-        color: $color-primary;
+        color: var(--hl-accent);
     }
 
     // ── Textfelder, Textarea, Select ─────────────────────────────────────────
@@ -248,7 +248,7 @@
         p { margin: 0; }
 
         a {
-            color:           $color-primary;
+            color:           var(--hl-accent);
             font-weight:     $font-weight-semibold;
             text-decoration: underline;
             &:hover { text-decoration: none; }
@@ -289,7 +289,7 @@
         input.ff-el-form-check-input { margin-top: 3px; }
 
         a {
-            color:           $color-primary;
+            color:           var(--hl-accent);
             text-decoration: underline;
             &:hover { text-decoration: none; }
         }

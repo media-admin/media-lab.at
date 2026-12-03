@@ -22,7 +22,7 @@
     
     &.is-active {
       .faq-question {
-        color: $color-primary;
+        color: var(--hl-accent);
         background: $color-gray-50;
         
         .faq-question__icon {
@@ -52,7 +52,7 @@
     transition: $transition-base;
     
     &:hover {
-      color: $color-primary;
+      color: var(--hl-accent);
       background: $color-gray-50;
     }
     
@@ -69,7 +69,7 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.3s ease;
-      color: $color-primary;
+      color: var(--hl-accent);
       
       svg {
         width: 20px;
@@ -106,7 +106,7 @@
       }
       
       a {
-        color: $color-primary;
+        color: var(--hl-accent);
         text-decoration: underline;
         
         &:hover {

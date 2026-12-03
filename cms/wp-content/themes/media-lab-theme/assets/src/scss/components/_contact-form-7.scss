@@ -190,7 +190,7 @@
                 color:       var(--color-text-muted);
 
                 a {
-                    color:           $color-primary;
+                    color:           var(--hl-accent);
                     text-decoration: underline;
                     &:hover { text-decoration: none; }
                 }

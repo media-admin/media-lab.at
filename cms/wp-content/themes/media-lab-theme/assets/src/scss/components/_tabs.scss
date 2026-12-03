@@ -55,7 +55,7 @@
     }
     
     &.is-active {
-      color: $color-primary;
+      color: var(--hl-accent);
       border-bottom-color: $color-primary;
       font-weight: 600;
     }

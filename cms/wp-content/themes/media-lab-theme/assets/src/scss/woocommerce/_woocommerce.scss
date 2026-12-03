@@ -19,7 +19,7 @@
     .woocommerce-notices-wrapper { margin-bottom: $spacing-4; }
     table.shop_table { width: 100%; }
 
-    .star-rating { color: $color-primary; font-size: var(--text-sm); }
+    .star-rating { color: var(--hl-accent); font-size: var(--text-sm); }
 
     .woocommerce-breadcrumb {
         font-size:     var(--text-sm);
@@ -27,7 +27,7 @@
         margin-bottom: $spacing-6;
         padding:       0;
 
-        a { color: var(--color-text-muted); text-decoration: none; &:hover { color: $color-primary; } }
+        a { color: var(--color-text-muted); text-decoration: none; &:hover { color: var(--hl-accent); } }
         .separator { margin: 0 4px; }
     }
 }
@@ -235,7 +235,7 @@
         padding:     0 $spacing-4 $spacing-3 !important;
         font-size:   var(--text-lg) !important;
         font-weight: $font-weight-bold !important;
-        color:       $color-primary !important;
+        color:       var(--hl-accent) !important;
         margin:      0 !important;
 
         del {
@@ -373,7 +373,7 @@
     .price {
         font-size:     var(--text-2xl);
         font-weight:   $font-weight-bold;
-        color:         $color-primary;
+        color:         var(--hl-accent);
         margin-bottom: $spacing-4;
 
         del { font-size: var(--text-lg); color: var(--color-text-muted); font-weight: $font-weight-medium; margin-right: $spacing-2; }
@@ -443,7 +443,7 @@
         span.posted_in,
         span.tagged_as { display: block; }
 
-        a { color: $color-primary; text-decoration: none; &:hover { text-decoration: underline; } }
+        a { color: var(--hl-accent); text-decoration: none; &:hover { text-decoration: underline; } }
     }
 
     .woocommerce-tabs {
@@ -470,10 +470,10 @@
                     margin-bottom: -2px;
                     transition:   color $transition-base, border-color $transition-base;
 
-                    &:hover { color: $color-primary; }
+                    &:hover { color: var(--hl-accent); }
                 }
 
-                &.active a { color: $color-primary; border-bottom-color: $color-primary; }
+                &.active a { color: var(--hl-accent); border-bottom-color: $color-primary; }
             }
         }
 
@@ -493,7 +493,7 @@
         .comment-form-rating {
             margin-bottom: $spacing-4;
             label { font-weight: $font-weight-semibold; font-size: var(--text-sm); }
-            .stars a { color: $color-primary; font-size: var(--text-lg); }
+            .stars a { color: var(--hl-accent); font-size: var(--text-lg); }
         }
 
         .comment_container {
@@ -554,7 +554,7 @@
         }
 
         td.product-name {
-            a { color: var(--color-text); text-decoration: none; font-weight: $font-weight-semibold; &:hover { color: $color-primary; } }
+            a { color: var(--color-text); text-decoration: none; font-weight: $font-weight-semibold; &:hover { color: var(--hl-accent); } }
             .variation {
                 font-size:  var(--text-xs);
                 color:      var(--color-text-muted);
@@ -619,7 +619,7 @@
         color:      var(--color-text-muted);
         border:     2px solid var(--color-border);
         cursor:     pointer;
-        &:hover { border-color: $color-primary; color: $color-primary; }
+        &:hover { border-color: $color-primary; color: var(--hl-accent); }
     }
 
     .cart_totals {
@@ -649,7 +649,7 @@
                 color:       var(--color-text);
             }
 
-            tr.order-total td { color: $color-primary; }
+            tr.order-total td { color: var(--hl-accent); }
         }
 
         .wc-proceed-to-checkout {
@@ -712,7 +712,7 @@
             padding-top:  $spacing-3;
         }
 
-        tfoot tr:last-child td { color: $color-primary; }
+        tfoot tr:last-child td { color: var(--hl-accent); }
     }
 
     #payment {
@@ -768,10 +768,10 @@
                 font-weight: $font-weight-medium;
                 transition:  color $transition-base, background $transition-base;
 
-                &:hover { color: $color-primary; background: rgba($color-primary, 0.04); }
+                &:hover { color: var(--hl-accent); background: rgba($color-primary, 0.04); }
             }
 
-            &.is-active a { color: $color-primary; font-weight: $font-weight-semibold; background: rgba($color-primary, 0.06); }
+            &.is-active a { color: var(--hl-accent); font-weight: $font-weight-semibold; background: rgba($color-primary, 0.06); }
         }
     }
 
@@ -783,7 +783,7 @@
 
             th { padding: $spacing-2 $spacing-3; border-bottom: 2px solid var(--color-border); font-weight: $font-weight-semibold; text-align: left; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.5px; color: var(--color-text-muted); }
             td { padding: $spacing-3; border-bottom: 1px solid var(--color-border); }
-            a  { color: $color-primary; text-decoration: none; &:hover { text-decoration: underline; } }
+            a  { color: var(--hl-accent); text-decoration: none; &:hover { text-decoration: underline; } }
 
             .button { @include btn-base; @include btn-outline; font-size: var(--text-xs); padding: $spacing-1 $spacing-3; }
         }
@@ -802,7 +802,7 @@
             border-radius: $radius-lg;
             padding:       $spacing-5;
 
-            header { display: flex; align-items: center; justify-content: space-between; margin-bottom: $spacing-3; h3 { font-size: var(--text-lg); font-weight: $font-weight-bold; margin: 0; } a.edit { font-size: var(--text-sm); color: $color-primary; text-decoration: none; } }
+            header { display: flex; align-items: center; justify-content: space-between; margin-bottom: $spacing-3; h3 { font-size: var(--text-lg); font-weight: $font-weight-bold; margin: 0; } a.edit { font-size: var(--text-sm); color: var(--hl-accent); text-decoration: none; } }
             address { font-style: normal; font-size: var(--text-sm); color: var(--color-text-muted); line-height: 1.7; }
         }
     }
@@ -933,7 +933,7 @@
             transition:     background $transition-base, color $transition-base;
         }
 
-        a { color: var(--color-text); background: var(--color-card-bg); &:hover { background: rgba($color-primary, 0.08); border-color: $color-primary; color: $color-primary; } }
+        a { color: var(--color-text); background: var(--color-card-bg); &:hover { background: rgba($color-primary, 0.08); border-color: $color-primary; color: var(--hl-accent); } }
         span.current { background: $color-primary; color: $color-white; border-color: $color-primary; }
     }
 }
@@ -995,7 +995,7 @@
 
 .wc-filter-bar__reset {
 	font-size: 0.8125rem;
-	color: $color-primary;
+	color: var(--hl-accent);
 	background: none;
 	border: none;
 	padding: 0.375rem 0;
@@ -1113,7 +1113,7 @@
 // braucht der Badge selbst den umgekehrten Kontrast.
 .wc-filter-group__toggle[aria-expanded="true"] .wc-filter-group__count {
 	background: $color-white;
-	color: $color-primary;
+	color: var(--hl-accent);
 }
 
 // Icon +/—
@@ -1212,7 +1212,7 @@
 		color: var(--color-text-muted);
 	}
 
-	&:hover &__label { color: $color-primary; }
+	&:hover &__label { color: var(--hl-accent); }
 }
 
 // ---------------------------------------------------------------------------
@@ -1315,7 +1315,7 @@ details.wc-filter-subgroup > summary.wc-filter-subgroup__title {
 		@include ml-icon-plus;
 	}
 
-	&:hover { color: $color-primary; }
+	&:hover { color: var(--hl-accent); }
 
 	&:focus-visible {
 		outline: 2px solid $color-primary;

@@ -108,7 +108,7 @@
         border: none;
         padding: 0;
         cursor: pointer;
-        color: $color-primary;
+        color: var(--hl-accent);
         font-size: inherit;
         text-decoration: underline;
         text-underline-offset: 2px;

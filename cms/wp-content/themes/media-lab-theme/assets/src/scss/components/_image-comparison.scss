@@ -126,7 +126,7 @@
   
   // Arrows
   &__arrow {
-    color: $color-primary;
+    color: var(--hl-accent);
     font-size: 14px;
     font-weight: bold;
     

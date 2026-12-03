@@ -44,7 +44,7 @@
       font-size: 48px;
       width:     48px;
       height:    48px;
-      color:     $color-primary;
+      color:     var(--hl-accent);
     }
   }
 
@@ -87,7 +87,7 @@
 
   // ── Color Variants ────────────────────────────────────────────────────────
 
-  &--primary { .stat__number, .stat__icon .dashicons { color: $color-primary; } }
+  &--primary { .stat__number, .stat__icon .dashicons { color: var(--hl-accent); } }
   &--success { .stat__number, .stat__icon .dashicons { color: $color-success; } }
   &--error   { .stat__number, .stat__icon .dashicons { color: $color-error; } }
   &--warning { .stat__number, .stat__icon .dashicons { color: $color-warning-dark; } }

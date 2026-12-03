@@ -113,7 +113,7 @@
       font-size: 40px;
       width:     40px;
       height:    40px;
-      color:     $color-primary;
+      color:     var(--hl-accent);
     }
   }
 
@@ -127,7 +127,7 @@
   &__price {
     font-size:     var(--text-xl);
     font-weight:   700;
-    color:         $color-primary;
+    color:         var(--hl-accent);
     margin-bottom: var(--space-sm);
   }
 

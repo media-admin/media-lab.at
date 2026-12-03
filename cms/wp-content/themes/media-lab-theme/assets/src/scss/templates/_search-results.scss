@@ -68,7 +68,7 @@
 
 // ── Header-Ergänzungen (Basis: .archive-header) ───────────────────────────────
 
-.archive-header__term { color: $color-primary; }
+.archive-header__term { color: var(--hl-accent); }
 
 .archive-header__search {
     max-width:  560px;
@@ -171,7 +171,7 @@
     text-decoration:       underline;
     text-underline-offset: 0.2em;
 
-    &:hover { color: var(--color-primary); }
+    &:hover { color: var(--hl-accent); }
 }
 
 .search-terms__count { color: var(--color-text-muted); }

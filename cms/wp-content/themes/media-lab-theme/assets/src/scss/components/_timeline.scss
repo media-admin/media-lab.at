@@ -106,7 +106,7 @@
   &__date {
     font-size: $font-size-sm;
     font-weight: 600;
-    color: $color-primary;
+    color: var(--hl-accent);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
@@ -160,7 +160,7 @@
     }
     
     .timeline-item__date {
-      color: $color-primary;
+      color: var(--hl-accent);
     }
   }
   

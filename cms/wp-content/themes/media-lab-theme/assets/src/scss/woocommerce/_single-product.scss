@@ -485,7 +485,7 @@ $ml-chevron-svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
         text-decoration: none;
 
         &:hover,
-        &:focus-visible { color: $color-primary; }
+        &:focus-visible { color: var(--hl-accent); }
     }
 }
 
@@ -608,7 +608,7 @@ $ml-chevron-svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
         line-height: 1.6;
         color:       var(--color-text-muted);
 
-        a { color: inherit; text-decoration: underline; &:hover { color: $color-primary; } }
+        a { color: inherit; text-decoration: underline; &:hover { color: var(--hl-accent); } }
 
         &:last-of-type { padding-bottom: $spacing-4; }
     }

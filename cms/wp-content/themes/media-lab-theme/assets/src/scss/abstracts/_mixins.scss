@@ -65,7 +65,7 @@
 @mixin btn-outline {
   background:   transparent;
   border-color: $color-primary;
-  color:        $color-primary;
+  color:        var(--hl-accent);
 
   &:hover {
     background: $color-primary;
@@ -233,14 +233,14 @@
   }
 }
 
-@mixin overlay($color: $color-primary, $opacity: 0.85) {
+@mixin overlay($color: var(--hl-accent), $opacity: 0.85) {
   position:   absolute;
   inset:      0;
   background: rgba($color, $opacity);
   transition: $transition-base;
 }
 
-@mixin focus-ring($color: $color-primary) {
+@mixin focus-ring($color: var(--hl-accent)) {
   &:focus-visible {
     outline:        2px solid $color;
     outline-offset: 2px;

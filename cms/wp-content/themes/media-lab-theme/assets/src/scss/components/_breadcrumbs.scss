@@ -32,7 +32,7 @@
     transition:      color $transition-base;
     white-space:     nowrap;
 
-    &:hover { color: $color-primary; text-decoration: underline; }
+    &:hover { color: var(--hl-accent); text-decoration: underline; }
 
     &:focus-visible {
       outline:        2px solid $color-primary;

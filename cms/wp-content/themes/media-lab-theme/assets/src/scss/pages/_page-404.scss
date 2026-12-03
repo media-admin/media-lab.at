@@ -25,7 +25,7 @@
         font-size:     clamp(100px, 20vw, 180px);
         font-weight:   900;
         line-height:   1;
-        color:         $color-primary;
+        color:         var(--hl-accent);
         opacity:       0.08;
         margin-bottom: calc(-1 * var(--space-xl));
         pointer-events: none;
@@ -123,7 +123,7 @@
             text-decoration: none;
             transition:     border-color 0.2s, color 0.2s;
 
-            &:hover { border-color: $color-primary; color: $color-primary; }
+            &:hover { border-color: $color-primary; color: var(--hl-accent); }
         }
     }
 }

@@ -147,7 +147,7 @@
 
     svg {
       flex-shrink: 0;
-      color:       $color-primary;
+      color:       var(--hl-accent);
     }
   }
 
@@ -174,7 +174,7 @@
       @include respond-to('lg') { transform: scale(1.05) translateY(-8px); }
     }
 
-    .pricing-table__title  { color: $color-primary; }
+    .pricing-table__title  { color: var(--hl-accent); }
     .pricing-table__button { @include btn-primary; }
   }
 }
@@ -221,7 +221,7 @@
 
     span {
       font-weight: 600;
-      color:       $color-primary;
+      color:       var(--hl-accent);
     }
   }
 }

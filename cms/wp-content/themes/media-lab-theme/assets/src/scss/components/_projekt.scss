@@ -28,7 +28,7 @@
     text-decoration: none;
 
     &:hover {
-      color: var(--color-primary);
+      color: var(--hl-accent);
     }
 
     &:focus-visible {
@@ -60,7 +60,7 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-primary);
+    color: var(--hl-accent);
 
     // Trennzeichen zwischen Ort und Branche: neutral statt rot
     .kunde-zeile__trenner {
@@ -221,7 +221,7 @@
 
       &:hover {
         border-color: var(--color-primary);
-        color: var(--color-primary);
+        color: var(--hl-accent);
       }
 
       &:focus-visible {

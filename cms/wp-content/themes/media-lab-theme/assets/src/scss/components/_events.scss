@@ -96,7 +96,7 @@
     font-size:      clamp(0.6875rem, 1vw, 0.75rem);
     padding:        0.2rem 0.6rem;
     background:     rgba($color-primary, 0.1);
-    color:          $color-primary;
+    color:          var(--hl-accent);
     border-radius:  $radius-full;
     font-weight:    $font-weight-semibold;
     text-transform: uppercase;
@@ -113,7 +113,7 @@
       color:           $color-text;
       text-decoration: none;
       transition:      color 0.2s ease;
-      &:hover { color: $color-primary; }
+      &:hover { color: var(--hl-accent); }
     }
   }
 
@@ -145,7 +145,7 @@
     display:         inline-flex;
     align-items:     center;
     gap:             0.5rem;
-    color:           $color-primary;
+    color:           var(--hl-accent);
     text-decoration: none;
     font-weight:     $font-weight-semibold;
     font-size:       var(--text-sm);
