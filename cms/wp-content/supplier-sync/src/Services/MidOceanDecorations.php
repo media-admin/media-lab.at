@@ -48,6 +48,9 @@ class MidOceanDecorations {
     /** @var string[] */
     private array $warnings = [];
 
+    /** @var string[] master_codes, bei denen eine Position wegen unplausibler Druckflächen-Eckpunkte kein box bekam */
+    private array $boxRejected = [];
+
     /**
      * @param \Closure $fetch Beispiel: fn(string $path) => $adapter->fetchViaPresignedUrl("{$baseUrl}/{$path}")
      */
@@ -62,7 +65,8 @@ class MidOceanDecorations {
     }
 
     public function normalize(array $printData, array $priceList): array {
-        $this->warnings = [];
+        $this->warnings    = [];
+        $this->boxRejected = [];
 
         if (!isset($printData['products'], $printData['printing_technique_descriptions'])) {
             throw new \RuntimeException(
@@ -279,11 +283,30 @@ class MidOceanDecorations {
                     'techniques'=> $techs,
                 ];
 
+                // Lage der Druckfläche im Bild (Pixel des Originalbilds): [links, oben, rechts, unten]. Nur bei Rechtecken
+                // mit plausiblem Seitenverhältnis, sonst gibt es keine Vorschau mit Logo für diese Position.
+                $box = $this->positionBox($pos, $w, $h, $shape);
+                if ($box !== null) {
+                    $entry['box'] = $box;
+                    $rotation = (int) ($pos['rotation'] ?? 0);
+                    if ($rotation !== 0) {
+                        $entry['rotation'] = $rotation;
+                    }
+                } elseif ($shape === 'Rectangle' && !empty($pos['points'])) {
+                    $this->boxRejected[$code] = true;
+                }
+
                 // Bild der Druckposition (zeigt die Druckfläche auf dem Produkt). Die Daten enthalten je Farbvariante
                 // ein Bild; wir nehmen das erste als Beispielbild.
                 $image = $this->positionImage($pos);
                 if ($image !== '') {
                     $entry['image'] = $image;
+                    // Dasselbe Bild ohne eingezeichnete Druckfläche (Grundlage für die Logo-Vorschau). Die Bilder der
+                    // anderen Farben ergeben sich wie bei 'colors' über den Farbcode in der Adresse.
+                    $blank = $this->positionImageBlank($pos, $image);
+                    if ($blank !== '') {
+                        $entry['image_blank'] = $blank;
+                    }
                     // Farbcodes, zu denen es ein eigenes Bild gibt (nur bei mehr als einer Farbe). Das Bild der Farbe X
                     // ergibt sich aus dem Standardbild, indem der Farbcode in der Adresse getauscht wird.
                     $colors = $this->positionColors($pos, $image);
@@ -308,6 +331,11 @@ class MidOceanDecorations {
         if ($unpriced) {
             $this->warnings[] = 'Techniken in printdata ohne Preis (nicht angeboten): ' . implode(', ', array_keys($unpriced));
         }
+        if ($this->boxRejected) {
+            $codes = array_keys($this->boxRejected);
+            $this->warnings[] = 'Druckfläche ohne plausible Eckpunkte (Seitenverhältnis weicht von den Maßen ab, keine Logo-Vorschau): '
+                . count($codes) . ' Produkte, z. B. ' . implode(', ', array_slice($codes, 0, 5));
+        }
 
         return $out;
     }
@@ -326,6 +354,59 @@ class MidOceanDecorations {
             }
         }
         return '';
+    }
+
+    /**
+     * Bild ohne eingezeichnete Druckfläche zum Standardbild (gleiche Farbvariante). Leer, wenn es keins gibt.
+     */
+    private function positionImageBlank(array $pos, string $default): string {
+        foreach ((array) ($pos['images'] ?? []) as $img) {
+            $with  = trim((string) ($img['print_position_image_with_area'] ?? ''));
+            $blank = trim((string) ($img['print_position_image_blank'] ?? ''));
+            $url   = $with !== '' ? $with : $blank;
+            if ($url === $default) {
+                return str_starts_with($blank, 'http') ? $blank : '';
+            }
+        }
+        return '';
+    }
+
+    /**
+     * Lage der Druckfläche im Positionsbild aus den zwei Eckpunkten (Pixel des Originalbilds).
+     * Nur für Rechtecke mit genau zwei Punkten. Das Seitenverhältnis des Rechtecks muss auf 5 % zu den Maßen
+     * (Breite : Höhe) passen, sonst null: lieber keine Vorschau als eine schiefe.
+     *
+     * @return int[]|null [links, oben, rechts, unten]
+     */
+    private function positionBox(array $pos, float $w, float $h, string $shape): ?array {
+        if ($shape !== 'Rectangle' || $w <= 0 || $h <= 0) {
+            return null;
+        }
+        $points = array_values((array) ($pos['points'] ?? []));
+        if (count($points) !== 2) {
+            return null;
+        }
+        $xs = [];
+        $ys = [];
+        foreach ($points as $pt) {
+            if (!is_array($pt) || !isset($pt['distance_from_left'], $pt['distance_from_top'])
+                || !is_numeric($pt['distance_from_left']) || !is_numeric($pt['distance_from_top'])) {
+                return null;
+            }
+            $xs[] = (float) $pt['distance_from_left'];
+            $ys[] = (float) $pt['distance_from_top'];
+        }
+        $left = min($xs);
+        $top  = min($ys);
+        $bw   = max($xs) - $left;
+        $bh   = max($ys) - $top;
+        if ($left < 0 || $top < 0 || $bw <= 0 || $bh <= 0) {
+            return null;
+        }
+        if (abs(($bw / $bh) / ($w / $h) - 1) > 0.05) {
+            return null;
+        }
+        return [(int) round($left), (int) round($top), (int) round($left + $bw), (int) round($top + $bh)];
     }
 
     /**
