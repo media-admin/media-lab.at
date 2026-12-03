@@ -93,6 +93,7 @@ $optional_components = array(
     'woocommerce.php',
     'woocommerce-emails.php',
     'service.php',
+    'service-icons.php', // Leistungs-Icons: Feld "Icon" an der Leistung, Ausgabe in Kopf und Übersicht
     'acf-welcome.php',   // ACF-Felder: Welcome Page
     'welcome-mode.php',  // Weiterleitung: Welcome Mode (auskommentieren zum Deaktivieren)
 );

@@ -44,6 +44,7 @@ $render_cards = static function ( array $posts ) {
                     <span class="service-tile__media"><?php echo wp_get_attachment_image( $thumb, 'medium_large', false, [ 'class' => 'service-tile__image', 'loading' => 'lazy' ] ); ?></span>
                 <?php endif; ?>
                 <span class="service-tile__body">
+                    <?php echo ml_service_icon_html( $p->ID, 'service-tile__icon' ); ?>
                     <span class="service-tile__title"><?php echo esc_html( get_the_title( $p ) ); ?></span>
                     <?php if ( $excerpt ) : ?>
                         <span class="service-tile__text"><?php echo esc_html( wp_trim_words( $excerpt, 28, '…' ) ); ?></span>

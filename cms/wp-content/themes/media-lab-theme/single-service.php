@@ -67,6 +67,7 @@ while ( have_posts() ) :
         <header class="service-hero has-shapes<?php echo $hero_img ? ' service-hero--has-image' : ''; ?>">
             <div class="container service-hero__inner">
                 <div class="service-hero__text">
+                    <?php echo ml_service_icon_html( $post_id, 'service-hero__icon' ); ?>
                     <p class="service-hero__eyebrow hl-eyebrow"><?php the_title(); ?></p>
                     <h1 class="service-hero__title hl-display"><?php echo wp_kses( $headline !== '' ? $headline : get_the_title(), $hl_tags ); ?></h1>
                     <?php if ( $lead ) : ?>

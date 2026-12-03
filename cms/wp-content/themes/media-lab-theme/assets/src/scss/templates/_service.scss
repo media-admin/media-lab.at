@@ -542,3 +542,27 @@ $service-measure: none !default;
     }
   }
 }
+
+// =============================================================================
+// Leistungs-Icons (inc/service-icons.php)
+// Farbe über Token (im Dark Mode aufgehellt), Größe über font-size (SVG = 1em).
+// =============================================================================
+
+.ml-service-icon {
+  display:     inline-flex;
+  line-height: 1;
+  color:       var(--hl-accent);
+}
+
+// Kopf der Leistungsseite: Icon über der Eyebrow
+.service .service-hero__icon {
+  display:       flex;
+  margin-bottom: var(--space-md);
+  font-size:     clamp(3rem, 5vw, 4rem);
+}
+
+// Karte in der Leistungen-Übersicht: Icon über dem Titel
+.service-archive .service-tile__icon {
+  margin-bottom: var(--space-xs);
+  font-size:     clamp(2.5rem, 4.5vw, 3rem);
+}
