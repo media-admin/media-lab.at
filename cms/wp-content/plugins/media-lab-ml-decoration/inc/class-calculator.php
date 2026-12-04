@@ -69,6 +69,7 @@ class ML_Deco_Calculator {
 				continue;
 			}
 			$size_cm     = ML_Deco_Render::size_cm( $position );
+			$box         = self::preview_box( $position );
 			$positions[] = [
 				'id'         => (string) ( $position['id'] ?? '' ),
 				'label'      => ML_Deco_Render::position_label( $position ),
@@ -80,6 +81,10 @@ class ML_Deco_Calculator {
 				'image'      => (string) ( $position['image'] ?? '' ),
 				// Farbcodes mit eigenem Positionsbild (MidOcean): das Bild einer Farbe ergibt sich aus dem Standardbild
 				'colors'     => array_values( array_map( 'strval', (array) ( $position['colors'] ?? [] ) ) ),
+				// Logo-Vorschau: Lage der Druckfläche im Positionsbild (Pixel [links, oben, rechts, unten]) und das Bild ohne
+				// Druckfläche. Beides nur, wenn der Lieferant die Eckpunkte liefert und die Fläche nicht gedreht ist.
+				'box'        => $box ?: null,
+				'imageBlank' => $box ? self::clean_image_url( $position['image_blank'] ?? '' ) : '',
 				'techniques' => $entries,
 			];
 		}
@@ -109,6 +114,32 @@ class ML_Deco_Calculator {
 			] : false,
 			'i18n'         => self::strings( $show ),
 		];
+	}
+
+	/**
+	 * Lage der Druckfläche für die Logo-Vorschau, oder null (keine Vorschau).
+	 * Die Prüfung ist bewusst streng: lieber keine Vorschau als eine falsche.
+	 *
+	 * @return int[]|null [links, oben, rechts, unten] in Pixeln des Positionsbilds
+	 */
+	private static function preview_box( array $position ): ?array {
+		$box = $position['box'] ?? null;
+		if ( ! is_array( $box ) || count( $box ) !== 4 || (int) ( $position['rotation'] ?? 0 ) !== 0 ) {
+			return null;
+		}
+		$box = array_map( 'intval', array_values( $box ) );
+		if ( $box[0] < 0 || $box[1] < 0 || $box[2] <= $box[0] || $box[3] <= $box[1] ) {
+			return null;
+		}
+		if ( self::clean_image_url( $position['image_blank'] ?? '' ) === '' ) {
+			return null;
+		}
+		return $box;
+	}
+
+	private static function clean_image_url( $url ): string {
+		$url = trim( (string) $url );
+		return preg_match( '#^https://#i', $url ) ? $url : '';
 	}
 
 	// ── Berechnung (Spiegel von assets/js/calculator.js, arbeitet auf dem Payload) ──────────────
@@ -325,6 +356,9 @@ class ML_Deco_Calculator {
 			'maxArea'     => __( 'Preis bei Motivfläche %s cm².', 'media-lab-ml-decoration' ),
 			'sendNote'    => __( 'Ihre Auswahl wird mit Ihrer Anfrage übermittelt.', 'media-lab-ml-decoration' ),
 			'zoomImage'   => __( 'Druckposition „%s“ vergrößern', 'media-lab-ml-decoration' ),
+			'previewTitle' => __( 'Vorschau auf dem Produkt', 'media-lab-ml-decoration' ),
+			'previewAlt'  => __( 'Vorschau: Ihr Logo auf der Druckposition „%s“', 'media-lab-ml-decoration' ),
+			'previewNote' => __( 'Unverbindliche Vorschau zur Orientierung. Größe, Lage und Farben bestimmen wir bei der Umsetzung gemeinsam mit Ihnen. Logos mit weißem Hintergrund erscheinen hier ebenfalls mit weißem Hintergrund.', 'media-lab-ml-decoration' ),
 			'resetPos'    => __( 'Zurücksetzen', 'media-lab-ml-decoration' ),
 			'resetPosFor' => __( 'Veredelung für „%s“ zurücksetzen', 'media-lab-ml-decoration' ),
 			'resetAll'    => __( 'Auswahl zurücksetzen', 'media-lab-ml-decoration' ),

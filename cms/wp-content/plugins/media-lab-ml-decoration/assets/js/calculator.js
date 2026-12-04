@@ -230,6 +230,17 @@
 			var m = /^(.*)-([A-Za-z0-9]{2})(_POS\d+\.(?:jpg|png))$/.exec( pos.image );
 			return m ? m[ 1 ] + '-' + use + m[ 3 ] : pos.image;
 		},
+		/** Positionsbild ohne Druckfläche (für die Logo-Vorschau) in der Farbe code, sonst in der Grundfarbe. */
+		imageBlankForColor: function ( pos, code, defaultColor ) {
+			var base = pos.imageBlank || '';
+			var colors = pos.colors || [];
+			var use = code && colors.indexOf( code ) !== -1 ? code : ( defaultColor && colors.indexOf( defaultColor ) !== -1 ? defaultColor : null );
+			if ( ! base || ! use ) {
+				return base;
+			}
+			var m = /^(.*)-([A-Za-z0-9]{2})(_POS\d+-no-area\.(?:jpg|png))$/.exec( base );
+			return m ? m[ 1 ] + '-' + use + m[ 3 ] : base;
+		},
 		unitPrice: unitPrice,
 		reachableRanges: reachableRanges,
 		findScale: findScale,
@@ -356,6 +367,9 @@
 		state.qty = initialQty > 0 ? initialQty : 1;
 
 		var posImages = [];   // je Position mit Bild: {pos, btn, img}, für den Farbwechsel
+		var previewUpdaters = [];   // je Position mit Logo-Vorschau: Funktion, die die Vorschau neu zeichnet
+		var curColor = null;   // Farbcode der gewählten Variante (null = keine Auswahl)
+		var PREVIEW_EXT = [ 'png', 'jpg', 'jpeg', 'svg' ];
 
 		/**
 		 * Bildadresse einer Position für einen Farbcode. Ohne Farbe oder ohne eigenes Bild für diese Farbe gilt die
@@ -367,6 +381,10 @@
 
 		/** Farbe der gewählten Variante: Positionsbilder tauschen (null = keine Variante gewählt). */
 		function setColor( code ) {
+			curColor = code;
+			previewUpdaters.forEach( function ( update ) {
+				update();
+			} );
 			posImages.forEach( function ( p ) {
 				var url = imageFor( p.pos, code );
 				if ( p.img.getAttribute( 'src' ) !== url ) {
@@ -703,6 +721,12 @@
 			var btnReplace = null;
 			var noteEl = null;
 			var thumbSig = '';
+			var previewEl = null;   // Logo-Vorschau (nur mit Druckfläche aus dem Lieferantenfeed)
+			var previewStage = null;
+			var baseImg = null;
+			var logoImg = null;
+			var badBase = '';       // Bild, das nicht geladen werden konnte oder nicht zur Druckfläche passt
+			var badLogo = '';
 
 			if ( data.logo ) {
 				logoWrap = el( 'div', 'mld-calc__logo' );
@@ -765,6 +789,33 @@
 				logoWrap.appendChild( modeField );
 				logoWrap.appendChild( fileRow );
 				logoWrap.appendChild( statusEl );
+
+				// Vorschau: Produktbild ohne Druckfläche, das Logo liegt an der Stelle der Druckfläche
+				if ( pos.box && pos.box.length === 4 && pos.imageBlank ) {
+					previewEl = el( 'figure', 'mld-calc__preview' );
+					previewEl.hidden = true;
+					previewEl.appendChild( el( 'figcaption', 'mld-calc__preview-title', t.previewTitle ) );
+					previewStage = el( 'div', 'mld-calc__preview-stage' );
+					baseImg = el( 'img', 'mld-calc__preview-base' );
+					baseImg.alt = fill( t.previewAlt, [ pos.label ] );
+					logoImg = el( 'img', 'mld-calc__preview-logo' );
+					logoImg.alt = '';
+					previewStage.appendChild( baseImg );
+					previewStage.appendChild( logoImg );
+					previewEl.appendChild( previewStage );
+					previewEl.appendChild( el( 'p', 'mld__note mld-calc__preview-note', t.previewNote ) );
+					logoWrap.appendChild( previewEl );
+					baseImg.addEventListener( 'load', placeLogo );
+					baseImg.addEventListener( 'error', function () {
+						badBase = baseImg.getAttribute( 'src' ) || '';
+						previewEl.hidden = true;
+					} );
+					logoImg.addEventListener( 'error', function () {
+						badLogo = logoImg.getAttribute( 'src' ) || '';
+						previewEl.hidden = true;
+					} );
+					previewUpdaters.push( updatePreview );
+				}
 
 				selMode.addEventListener( 'change', function () {
 					var v = selMode.value;
@@ -927,12 +978,79 @@
 				}
 			}
 
+			/** Datei, die für die Vorschau dieser Position gilt (eigene Datei oder die der Bezugsposition). */
+			function previewFile() {
+				if ( ps.mode === 'upload' ) {
+					return ps.file;
+				}
+				if ( ps.mode === 'same' ) {
+					var idx = -1;
+					data.positions.forEach( function ( p2, i2 ) {
+						if ( p2.id === ps.same ) {
+							idx = i2;
+						}
+					} );
+					var s2 = idx >= 0 ? state.positions[ idx ] : null;
+					return s2 && s2.mode === 'upload' ? s2.file : null;
+				}
+				return null;
+			}
+
+			/** Logo an die Druckfläche setzen. Alle Werte in Prozent des Bildes, damit die Vorschau jede Größe mitmacht. */
+			function placeLogo() {
+				if ( ! previewEl || ! baseImg.naturalWidth || ! baseImg.naturalHeight ) {
+					return;
+				}
+				var nw = baseImg.naturalWidth;
+				var nh = baseImg.naturalHeight;
+				var b = pos.box;
+				if ( b[ 2 ] > nw || b[ 3 ] > nh ) {
+					// Eckpunkte liegen außerhalb des Bildes (anderes Bildformat als erwartet): keine Vorschau
+					badBase = baseImg.getAttribute( 'src' ) || '';
+					previewEl.hidden = true;
+					return;
+				}
+				// Gewählte Motivmaße verkleinern die Fläche um die Mitte der Druckfläche, ohne Maße gilt die ganze Fläche
+				var fw = ps.dOn && pos.w > 0 && ps.dw > 0 ? Math.min( 1, ps.dw / pos.w ) : 1;
+				var fh = ps.dOn && pos.h > 0 && ps.dh > 0 ? Math.min( 1, ps.dh / pos.h ) : 1;
+				var rw = ( b[ 2 ] - b[ 0 ] ) * fw;
+				var rh = ( b[ 3 ] - b[ 1 ] ) * fh;
+				var cx = ( b[ 0 ] + b[ 2 ] ) / 2;
+				var cy = ( b[ 1 ] + b[ 3 ] ) / 2;
+				logoImg.style.left = ( ( cx - rw / 2 ) / nw * 100 ).toFixed( 3 ) + '%';
+				logoImg.style.top = ( ( cy - rh / 2 ) / nh * 100 ).toFixed( 3 ) + '%';
+				logoImg.style.width = ( rw / nw * 100 ).toFixed( 3 ) + '%';
+				logoImg.style.height = ( rh / nh * 100 ).toFixed( 3 ) + '%';
+			}
+
+			function updatePreview() {
+				if ( ! previewEl ) {
+					return;
+				}
+				var f = ps.techId ? previewFile() : null;
+				var url = root.MLDecoCalc.imageBlankForColor( pos, curColor, data.defaultColor );
+				var ok = !! ( f && f.preview && PREVIEW_EXT.indexOf( f.ext ) !== -1 && url && url !== badBase && f.preview !== badLogo );
+				previewEl.hidden = ! ok;
+				if ( ! ok ) {
+					return;
+				}
+				if ( logoImg.getAttribute( 'src' ) !== f.preview ) {
+					logoImg.setAttribute( 'src', f.preview );
+				}
+				if ( baseImg.getAttribute( 'src' ) !== url ) {
+					baseImg.setAttribute( 'src', url );   // load-Ereignis setzt das Logo
+				} else {
+					placeLogo();
+				}
+			}
+
 			function refreshLogo() {
 				if ( ! logoWrap ) {
 					return;
 				}
 				logoWrap.hidden = ! ps.techId;
 				if ( ! ps.techId ) {
+					updatePreview();
 					return;
 				}
 
@@ -987,6 +1105,7 @@
 				statusEl.textContent = text;
 				statusEl.classList.toggle( 'is-error', !! ps.err || ( up && ! ps.file && ! ps.busy && ( ps.gone || ps.tried ) ) );
 				statusEl.hidden = text === '';
+				updatePreview();
 			}
 
 			controls[ pi ] = {
@@ -1477,6 +1596,21 @@
 			}
 			var wrap = wl.btn.closest( '.mlw-wishlist-action' );
 			wl.qty = wrap ? wrap.querySelector( '.mlw-wishlist-qty__input' ) : null;
+
+			// Größenmatrix (geteiltes Plugin, mlw_wishlist_add_many): Dort läuft das Hinzufügen nicht über diesen Block.
+			// Dieselben Vorprüfungen wie oben: Logo-Datei vorhanden (oder "später per Mail"), Auswahl vorher speichern.
+			root.mlwAddGuards = root.mlwAddGuards || [];
+			root.mlwAddGuards.push( function () {
+				for ( var gi = 0; gi < controls.length; gi++ ) {
+					if ( controls[ gi ] && controls[ gi ].needsFile && controls[ gi ].needsFile() ) {
+						controls[ gi ].reveal();
+						return false;
+					}
+				}
+				return flushSave().then( function () {
+					return true;
+				} );
+			} );
 
 			// Capture-Phase: vor den Handlern des geteilten Skripts
 			document.addEventListener( 'click', wlClick, true );

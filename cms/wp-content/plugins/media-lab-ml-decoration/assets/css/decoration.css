@@ -905,3 +905,43 @@
 .single-product.mlw-tabs-under-gallery.mld-wide-tabs div.product > .woocommerce-product-gallery {
 	margin-bottom: 0;
 }
+
+/* Logo-Vorschau auf dem Produktbild (Bild ohne Druckfläche, Logo an der Stelle der Druckfläche) */
+.mld-calc__preview {
+	margin: 0.75rem 0 0;
+	max-width: 20rem;
+}
+
+.mld-calc__preview[hidden] {
+	display: none;
+}
+
+.mld-calc__preview-title {
+	margin: 0 0 0.375rem;
+	font-weight: 600;
+}
+
+.mld-calc__preview-stage {
+	position: relative;
+	line-height: 0;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: 0.375rem;
+	overflow: hidden;
+}
+
+.mld-calc__preview-base {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.mld-calc__preview-logo {
+	position: absolute;
+	object-fit: contain;
+	pointer-events: none;
+}
+
+.mld-calc__preview-note {
+	margin: 0.375rem 0 0;
+}

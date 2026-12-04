@@ -1526,7 +1526,7 @@ foreach ( array( 'pmxi_after_xml_import', 'pmxi_import_complete' ) as $ml_cfg_do
 // Schlüssel ist der Slug des Begriffs in pa_color. Was hier nicht steht (Formen, Motive, Sorten, Länder),
 // bekommt keinen erfundenen Farbton und bleibt ein Button mit dem Namen. Das sind Produktfarben, keine Theme-Farben.
 if ( ! function_exists( 'ml_configurator_color_css' ) ) {
-    function ml_configurator_color_css( $slug ) {
+    function ml_configurator_color_css( $slug, $label = '' ) {
         static $solid = null, $special = null, $pairs = null;
         if ( $solid === null ) {
             $solid   = array(
@@ -1631,15 +1631,157 @@ if ( ! function_exists( 'ml_configurator_color_css' ) ) {
         if ( preg_match( '/^(.+)-lichtdurchlaessig$/', $slug, $m ) && isset( $solid[ $m[1] ] ) ) {
             return 'color-mix(in srgb, ' . $solid[ $m[1] ] . ' 55%, transparent)';
         }
-        return '';
+        // Nicht in der Liste: Farbton aus den Wörtern des Begriffs ableiten (v2, siehe ml_configurator_color_guess)
+        return ml_configurator_color_guess( $slug, $label );
+    }
+}
+
+// ML-KONFIG-FARBEN v2 (04.12.2026): Farbton aus den Wörtern eines Begriffs (englisch und deutsch), wenn die Liste oben ihn nicht
+// kennt. Erkannt werden nur Farbwörter. Begriffe ohne erkanntes Farbwort (Formen, Motive, Sorten, Länder, Fantasienamen wie
+// "blaze") bekommen weiterhin keinen Farbton und bleiben ein Button mit dem Namen. Zusätze: hell/dunkel mischen den Grundton mit
+// Weiß/Schwarz, melange/heather hellen auf, fluor/neon nehmen die Leuchtfarbe, "a/b" im Namen ergibt zwei Hälften. Die Grundtöne
+// kommen ausschließlich aus ml_configurator_color_css() (Schlüssel der Liste), hier stehen keine Farbwerte.
+if ( ! function_exists( 'ml_configurator_color_guess' ) ) {
+    function ml_configurator_color_guess( $slug, $label = '' ) {
+        static $generic = null, $alone = null, $shade = null, $suffix = null, $light = null, $dark = null, $fluor = null, $melange = null;
+        if ( $generic === null ) {
+            // Grundfarben: Wort => Schlüssel in ml_configurator_color_css()
+            $generic = array(
+                'black' => 'schwarz', 'schwarz' => 'schwarz', 'white' => 'weiss', 'weiss' => 'weiss',
+                'red' => 'rot', 'rot' => 'rot', 'blue' => 'blau', 'blau' => 'blau', 'green' => 'gruen', 'gruen' => 'gruen',
+                'yellow' => 'gelb', 'gelb' => 'gelb', 'orange' => 'orange', 'grey' => 'grau', 'gray' => 'grau', 'grau' => 'grau',
+                'pink' => 'rosa', 'rosa' => 'rosa', 'purple' => 'lila', 'lila' => 'lila', 'violet' => 'lila', 'violett' => 'lila',
+                'brown' => 'braun', 'braun' => 'braun', 'graue' => 'grau', 'blaue' => 'blau', 'gruene' => 'gruen', 'rote' => 'rot',
+            );
+            // Eigene Farbnamen, die auch allein eine Farbe sind
+            $alone = array(
+                'navy' => 'marineblau', 'marine' => 'marineblau', 'marineblau' => 'marineblau', 'royal' => 'koenigsblau',
+                'denim' => 'blau', 'azure' => 'himmelblau', 'lime' => 'hellgruen', 'limette' => 'hellgruen',
+                'olive' => 'militaergruen', 'khaki' => 'kaki', 'mint' => 'mintgruen', 'gold' => 'gold', 'golden' => 'gold',
+                'mustard' => 'mostaza', 'charcoal' => 'dunkelgrau', 'graphite' => 'dunkelgrau', 'anthracite' => 'dunkelgrau',
+                'anthrazit' => 'dunkelgrau', 'carbon' => 'dunkelgrau', 'ash' => 'hellgrau', 'silver' => 'silber',
+                'silber' => 'silber', 'mattsilber' => 'matt-silber', 'fuchsia' => 'fuchsie', 'fuchsie' => 'fuchsie',
+                'magenta' => 'fuchsie', 'salmon' => 'salmon', 'coral' => 'salmon', 'rose' => 'rosa', 'lilac' => 'lila',
+                'plum' => 'lila', 'chocolate' => 'braun', 'coffee' => 'braun', 'cognac' => 'braun', 'sand' => 'sand',
+                'beige' => 'beige', 'natural' => 'naturfarbe', 'nature' => 'naturfarbe', 'holz' => 'dunkelsand',
+                'rope' => 'sand', 'taupe' => 'sand', 'burgundy' => 'bordeaux', 'bordeaux' => 'bordeaux', 'wine' => 'bordeaux',
+                'maroon' => 'bordeaux', 'turquoise' => 'tuerkis', 'tuerkis' => 'tuerkis', 'teal' => 'tuerkis', 'cyan' => 'tuerkis',
+                'aqua' => 'tuerkis', 'petrol' => 'tuerkis', 'ivory' => 'hellnaturfarbe', 'cream' => 'hellnaturfarbe',
+                'creme' => 'hellnaturfarbe', 'ecru' => 'hellnaturfarbe', 'elfenbein' => 'hellnaturfarbe',
+                'lemon' => 'gelb', 'camel' => 'sand', 'multicolour' => 'multicolor', 'multicolor' => 'multicolor', 'rainbow' => 'rainbow',
+            );
+            // Abstufungen, die nur zusammen mit einer Grundfarbe zählen ("sky blue", "forest green"); sie ersetzen deren Ton
+            $shade = array(
+                'sky' => 'himmelblau', 'night' => 'marineblau', 'forest' => 'dunkelgruen', 'bottle' => 'dunkelgruen',
+                'kelly' => 'gruen', 'apple' => 'hellgruen', 'army' => 'militaergruen', 'military' => 'militaergruen',
+                'sage' => 'mintgruen', 'stone' => 'hellgrau', 'steel' => 'grau',
+            );
+            // Zusammengesetzte deutsche Wörter ("anthrazitgrau", "babyblau"): Endung = Grundfarbe
+            $suffix = array(
+                'grau' => 'grau', 'blau' => 'blau', 'gruen' => 'gruen', 'rot' => 'rot', 'gelb' => 'gelb', 'rosa' => 'rosa',
+                'braun' => 'braun', 'lila' => 'lila',
+            );
+            $light   = array( 'light', 'hell', 'pastel', 'pastell', 'baby', 'pale', 'soft' );
+            $dark    = array( 'dark', 'dunkel', 'deep' );
+            $fluor   = array( 'fluo', 'fluor', 'fluorescent', 'neon' );
+            $melange = array( 'melange', 'heather', 'meliert', 'mel' );
+        }
+        $slug  = (string) $slug;
+        $label = (string) $label;
+        // Zwei Farben stehen im Namen mit "/" ("black/white"); der Slug allein kann das nicht unterscheiden von "royal blue"
+        $parts = strpos( $label, '/' ) !== false ? preg_split( '#\s*/\s*#', $label ) : array( $slug !== '' ? $slug : $label );
+        $css   = array();
+        foreach ( array_slice( $parts, 0, 3 ) as $part ) {
+            $part   = strtr( function_exists( 'mb_strtolower' ) ? mb_strtolower( $part ) : strtolower( $part ), array( 'ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss' ) );
+            $tokens = array_values( array_filter( explode( '-', sanitize_title( $part ) ) ) );
+            if ( ! $tokens ) {
+                continue;
+            }
+            $own       = '';   // eigener Farbname ("royal", "navy"): gewinnt gegen eine Grundfarbe im selben Begriff ("royal blue")
+            $gen       = '';   // Grundfarbe
+            $shade_key = '';   // Abstufung ("sky", "forest"): ersetzt den Ton der Grundfarbe
+            $mods      = array( 'light' => false, 'dark' => false, 'fluor' => false, 'melange' => false );
+            foreach ( $tokens as $t ) {
+                // "hellblau", "dunkelgruen", "babyrosa": Vorsilbe abtrennen
+                if ( ! isset( $generic[ $t ] ) && ! isset( $alone[ $t ] ) && preg_match( '/^(hell|dunkel|baby|pastell)(.+)$/', $t, $m ) ) {
+                    $mods[ $m[1] === 'dunkel' ? 'dark' : 'light' ] = true;
+                    $t = $m[2];
+                }
+                if ( isset( $generic[ $t ] ) ) {
+                    $gen = $generic[ $t ];
+                } elseif ( isset( $alone[ $t ] ) ) {
+                    $own = $alone[ $t ];
+                } elseif ( isset( $shade[ $t ] ) ) {
+                    $shade_key = $shade[ $t ];
+                } elseif ( in_array( $t, $light, true ) ) {
+                    $mods['light'] = true;
+                } elseif ( in_array( $t, $dark, true ) ) {
+                    $mods['dark'] = true;
+                } elseif ( in_array( $t, $fluor, true ) ) {
+                    $mods['fluor'] = true;
+                } elseif ( in_array( $t, $melange, true ) ) {
+                    $mods['melange'] = true;
+                } elseif ( preg_match( '/(grau|blau|gruen|rot|gelb|rosa|braun|lila)$/', $t, $m ) ) {
+                    $gen = $suffix[ $m[1] ];   // "anthrazitgrau", "mausgrau"
+                }
+            }
+            if ( $own !== '' ) {
+                $key = $own;
+            } elseif ( $gen !== '' ) {
+                $key = $shade_key !== '' ? $shade_key : $gen;
+            } else {
+                continue;   // kein Farbwort erkannt
+            }
+            $value = ml_configurator_color_css( $key );
+            if ( $value === '' ) {
+                continue;
+            }
+            $plain = strpos( $value, 'gradient' ) === false;   // Verläufe nicht mischen
+            if ( $plain ) {
+                if ( $mods['fluor'] ) {
+                    $fl = array( 'gelb' => 'fluor-gelb', 'orange' => 'fluor-orange', 'gruen' => 'fluor-gruen', 'fuchsie' => 'fluor-fuchsie', 'rosa' => 'neonrosa', 'blau' => 'fluor-blau' );
+                    if ( isset( $fl[ $key ] ) ) {
+                        $value = ml_configurator_color_css( $fl[ $key ] );
+                    }
+                } elseif ( $mods['light'] ) {
+                    $value = 'color-mix(in srgb, ' . $value . ' 55%, white)';
+                } elseif ( $mods['dark'] ) {
+                    $value = 'color-mix(in srgb, ' . $value . ' 65%, black)';
+                }
+                if ( $mods['melange'] && ! $mods['light'] && ! $mods['fluor'] ) {
+                    $value = 'color-mix(in srgb, ' . $value . ' 70%, white)';
+                }
+            }
+            $css[] = $value;
+        }
+        $css = array_values( array_unique( $css ) );
+        if ( ! $css ) {
+            return '';
+        }
+        if ( count( $css ) === 1 ) {
+            return $css[0];
+        }
+        if ( count( $css ) === 2 ) {
+            return 'linear-gradient(90deg, ' . $css[0] . ' 50%, ' . $css[1] . ' 50%)';
+        }
+        return 'linear-gradient(90deg, ' . $css[0] . ' 33.4%, ' . $css[1] . ' 33.4% 66.7%, ' . $css[2] . ' 66.7%)';
     }
 }
 add_filter( 'mlw_configurator_color_value', function ( $value, $option ) {
     if ( $value !== '' ) {
         return $value;
     }
-    return ml_configurator_color_css( isset( $option['value'] ) ? $option['value'] : '' );
+    return ml_configurator_color_css( isset( $option['value'] ) ? $option['value'] : '', isset( $option['label'] ) ? $option['label'] : '' );
 }, 10, 2 );
+
+// Farbkreise im Variationsformular aller variablen Produkte (media-lab-woocommerce 2.41.0, Standard dort aus). Die Farbwerte kommen
+// über den Filter des Konfigurators aus ml_configurator_color_css() oben, damit alle Lieferanten dieselbe Zuordnung nutzen.
+add_filter( 'mlw_variation_swatches', '__return_true' );
+
+// Größenmatrix statt Größen-Auswahlliste (media-lab-woocommerce 2.42.0, Standard dort aus): Menge je Größe der gewählten Farbe,
+// Mengen aller Farben in einem Klick in die Anfrage. Gilt für variable Produkte mit genau Farbe und Größe als Variationsattribute;
+// alle anderen behalten das normale Formular. Zum Abschalten diese Zeile entfernen.
+add_filter( 'mlw_variation_size_matrix', '__return_true' );
 
 
 // ML-SUCHE-DATUM (23.10.2026): Live-Suche zeigt bei Produkten kein Datum (ein Erscheinungsdatum sagt bei Katalogprodukten nichts).

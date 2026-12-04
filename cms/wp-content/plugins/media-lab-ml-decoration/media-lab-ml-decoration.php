@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Media Lab ML Decoration
  * Description: Veredelungsmöglichkeiten und Veredelungspreise (MidOcean, Makito, Cotton Classics) auf der Produktseite. Eigener Preisfaktor und Preis-Schalter je Lieferant. Projekt-Plugin für at.media-lab.
- * Version: 1.10.0
+ * Version: 1.12.0
  * Author: Media Lab
  * Text Domain: media-lab-ml-decoration
  * Requires PHP: 8.0
@@ -17,7 +17,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'ML_DECO_VERSION', '1.10.0' );
+define( 'ML_DECO_VERSION', '1.12.0' );
 define( 'ML_DECO_PATH', plugin_dir_path( __FILE__ ) );
 define( 'ML_DECO_URL', plugin_dir_url( __FILE__ ) );
 
