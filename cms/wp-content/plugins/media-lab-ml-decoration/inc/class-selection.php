@@ -356,21 +356,24 @@ class ML_Deco_Selection {
 			if ( ! $cache['rows'] ) {
 				continue;
 			}
+			$count   = count( $group['qty'] );
+			$detail  = $pos === $count - 1;   // die ausführlichen Zeilen stehen nur einmal, beim letzten Eintrag
 			$display = is_array( $item['config_display'] ?? null ) ? $item['config_display'] : [];
-			foreach ( $cache['rows'] as $label => $value ) {
-				$display[ $label ] = $value;
+			if ( $detail || ! $cache['shares'] ) {
+				foreach ( $cache['rows'] as $label => $value ) {
+					$display[ $label ] = $value;
+				}
 			}
 			if ( $cache['shares'] ) {
 				$unit  = self::textile_unit( $stored + $item, $qty, MediaLab_Wishlist_Storage::product_quantity( $pid, $stored_items ) );
-				$extra = self::share_rows( $cache['totals'], $cache['shares'][ $pos ], $qty, $all, count( $group['qty'] ), $unit );
+				$extra = self::share_rows( $cache['totals'], $cache['shares'][ $pos ], $qty, $all, $count, $unit, $detail );
 				foreach ( $extra['rows'] as $label => $value ) {
 					$display[ $label ] = $value;
 				}
 			}
 			$item['config_display'] = $display;
-			// Die Logo-Dateien hängen nur am ersten Eintrag der Gruppe, sonst ginge dieselbe Datei mehrfach in die Mail
-			if ( ! $groups[ $gkey ]['lead'] ) {
-				$groups[ $gkey ]['lead'] = true;
+			// Die Logo-Dateien hängen nur am Eintrag mit den ausführlichen Zeilen, sonst ginge dieselbe Datei mehrfach in die Mail
+			if ( $detail ) {
 				$item = self::attach_files( $item, $clean );
 			}
 		}
@@ -507,13 +510,16 @@ class ML_Deco_Selection {
 			$shares = $totals ? self::distribute( (float) $totals['sum'], $g['qty'] ) : null;
 			foreach ( $g['idx'] as $k => $i ) {
 				$qty     = $g['qty'][ $k ];
+				$detail  = $k === $count - 1;   // die ausführlichen Zeilen stehen nur einmal, beim letzten Eintrag
 				$display = is_array( $items[ $i ]['config_display'] ?? null ) ? $items[ $i ]['config_display'] : [];
-				foreach ( $rows as $label => $value ) {
-					$display[ $label ] = $value;
+				if ( $detail || ! $shares ) {
+					foreach ( $rows as $label => $value ) {
+						$display[ $label ] = $value;
+					}
 				}
 				if ( $shares ) {
 					$unit  = isset( $items[ $i ]['unit_price'] ) && $items[ $i ]['unit_price'] !== null ? (float) $items[ $i ]['unit_price'] : null;
-					$extra = self::share_rows( $totals, $shares[ $k ], $qty, $all, $count, $unit );
+					$extra = self::share_rows( $totals, $shares[ $k ], $qty, $all, $count, $unit, $detail );
 					foreach ( $extra['rows'] as $label => $value ) {
 						$display[ $label ] = $value;
 					}
@@ -565,8 +571,9 @@ class ML_Deco_Selection {
 	}
 
 	/**
-	 * Zeilen für einen Eintrag einer gemeinsam berechneten Gruppe: Hinweis auf die gemeinsame Berechnung samt Anteil
-	 * des Eintrags und, wenn der Textilpreis bekannt ist, "Gesamt inkl. Veredelung" für diesen Eintrag.
+	 * Zeilen für einen Eintrag einer gemeinsam berechneten Gruppe: sein Anteil an der Veredelung und, wenn der
+	 * Textilpreis bekannt ist, "Gesamt inkl. Veredelung" für diesen Eintrag. Die ausführlichen Zeilen der Veredelung
+	 * (Technik, Preise, Logo, Summe) stehen nur beim letzten Eintrag der Gruppe, bei den anderen verweist der Anteil dorthin.
 	 *
 	 * @param array      $totals Summen der Gruppe (aus rows()).
 	 * @param float      $share  Anteil dieses Eintrags an der Veredelungssumme.
@@ -574,25 +581,34 @@ class ML_Deco_Selection {
 	 * @param int        $all    Gesamtmenge der Gruppe.
 	 * @param int        $count  Anzahl der Einträge der Gruppe.
 	 * @param float|null $unit   Textilpreis je Stück dieses Eintrags (netto) oder null.
+	 * @param bool       $detail true = letzter Eintrag der Gruppe (trägt die ausführlichen Zeilen).
 	 * @return array{rows:array<string,string>,combined:?float}
 	 */
-	private static function share_rows( array $totals, float $share, int $qty, int $all, int $count, ?float $unit ): array {
+	private static function share_rows( array $totals, float $share, int $qty, int $all, int $count, ?float $unit, bool $detail = true ): array {
 		$t    = ML_Deco_Calculator::payload_strings();
 		$rows = [];
-		$rows[ __( 'Veredelung – gemeinsame Berechnung', 'media-lab-ml-decoration' ) ] = sprintf(
-			/* translators: 1: Gesamtmenge, 2: Anzahl Einträge, 3: Menge dieses Eintrags, 4: Anteil */
-			__( 'Für alle %1$d Stück dieses Produkts zusammen gerechnet (%2$d Einträge). Anteil dieses Eintrags (%3$d Stück): %4$s', 'media-lab-ml-decoration' ),
-			$all,
-			$count,
-			$qty,
-			self::plain( $share )
-		);
+		$rows[ __( 'Veredelung – Anteil', 'media-lab-ml-decoration' ) ] = $detail
+			? sprintf(
+				/* translators: 1: Anteil, 2: Menge dieses Eintrags, 3: Gesamtmenge, 4: Anzahl Einträge */
+				__( '%1$s (%2$d von %3$d Stück), gemeinsam für alle %4$d Einträge dieses Produkts berechnet', 'media-lab-ml-decoration' ),
+				self::plain( $share ),
+				$qty,
+				$all,
+				$count
+			)
+			: sprintf(
+				/* translators: 1: Anteil, 2: Menge dieses Eintrags, 3: Gesamtmenge */
+				__( '%1$s (%2$d von %3$d Stück), Einzelheiten beim letzten Eintrag dieses Produkts', 'media-lab-ml-decoration' ),
+				self::plain( $share ),
+				$qty,
+				$all
+			);
 		$combined = null;
 		if ( $unit !== null ) {
 			$textile  = round( $unit * $qty, 2 );
 			$combined = round( $textile + $share, 2 );
 			$rows[ $t['combined'] ] = sprintf(
-				/* translators: 1: Gesamtbetrag, 2: Stückzahl, 3: Textilsumme, 4: Veredelungssumme */
+				/* translators: 1: Gesamtbetrag, 2: Stückzahl, 3: Textilsumme, 4: Veredelungsanteil */
 				__( '%1$s bei %2$d Stück (%3$s) – unverbindliche Schätzung', 'media-lab-ml-decoration' ),
 				self::plain( $combined ),
 				$qty,

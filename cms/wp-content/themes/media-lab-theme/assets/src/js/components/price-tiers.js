@@ -52,8 +52,12 @@ export default class PriceTiers {
       this.initSimple();
     }
 
-    if (this.variableBox && this.form && typeof window.jQuery !== 'undefined') {
+    if (this.variableBox) {
       this.tbody = this.variableBox.querySelector('tbody');
+    }
+    this.matrixKey = null;
+
+    if (this.variableBox && this.form && typeof window.jQuery !== 'undefined') {
       this.initVariable();
     }
 
@@ -128,11 +132,88 @@ export default class PriceTiers {
     return tier ? tierPrice(price, tier.discount) : price;
   }
 
+  /**
+   * Staffel der Größenmatrix: aus den Zusatzdaten der Varianten (mlwMatrix.variations[id].x.ml_price_tiers, Filter
+   * mlw_variation_size_matrix_extra in media-lab-ml-sku). Zuerst die Varianten mit Menge, sonst die erste mit Staffel.
+   */
+  matrixTiers() {
+    const variations = window.mlwMatrix && window.mlwMatrix.variations;
+    if (!variations) {
+      return null;
+    }
+    const pick = (extra) => (extra && hasDiscount(extra.ml_price_tiers) ? extra.ml_price_tiers : null);
+    const lines = window.mlwSizeMatrix && window.mlwSizeMatrix.active ? window.mlwSizeMatrix.lines() : [];
+    for (const line of lines) {
+      const tiers = pick(line.extra);
+      if (tiers) {
+        return tiers;
+      }
+    }
+    for (const id of Object.keys(variations)) {
+      const tiers = pick(variations[id].x);
+      if (tiers) {
+        return tiers;
+      }
+    }
+    return null;
+  }
+
+  /** Staffel-Tabelle der Matrix: Rabatt je Stufe (die Preise unterscheiden sich je Größe), aktive Stufe nach Gesamtmenge. */
+  matrixUpdate(detail) {
+    if (!this.variableBox || !this.tbody) {
+      return;
+    }
+    const tiers = this.matrixTiers();
+    if (!tiers) {
+      this.variableBox.style.display = 'none';
+      return;
+    }
+
+    const key = JSON.stringify(tiers);
+    if (key !== this.matrixKey) {
+      this.matrixKey = key;
+      this.renderMatrix(tiers);
+    }
+    this.variableBox.style.display = '';
+
+    const tier = pickTier(tiers, detail.qty);
+    const row = tier ? this.tbody.querySelectorAll('tr')[tier.index] : null;
+    if (row) {
+      row.classList.add('is-active');
+    }
+  }
+
+  renderMatrix(tiers) {
+    const percent = new Intl.NumberFormat('de-AT', { maximumFractionDigits: 2 });
+    this.tbody.innerHTML = '';
+
+    tiers.forEach((tier) => {
+      const row = document.createElement('tr');
+      const discount = parseFloat(tier.discount_percent) || 0;
+
+      const qtyCell = document.createElement('td');
+      qtyCell.textContent = `ab ${tier.min_quantity}`;
+
+      const rateCell = document.createElement('td');
+      rateCell.textContent = discount > 0 ? `−${percent.format(discount)} %` : 'Normalpreis';
+
+      row.appendChild(qtyCell);
+      row.appendChild(rateCell);
+      this.tbody.appendChild(row);
+    });
+  }
+
   /** Aktive Stufe in der Tabelle markieren (Event mlw:price-updated aus dem Starter-Kit). */
   highlight(detail) {
     document.querySelectorAll('.ml-price-tiers tbody tr.is-active').forEach((row) => row.classList.remove('is-active'));
 
     if (!detail) {
+      return;
+    }
+
+    // Größenmatrix (media-lab-woocommerce ab 2.42.0): keine einzelne Variante, Menge = Gesamtmenge über alle Größen
+    if (detail.matrix) {
+      this.matrixUpdate(detail);
       return;
     }
 

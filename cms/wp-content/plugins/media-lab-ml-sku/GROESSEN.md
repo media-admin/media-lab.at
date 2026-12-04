@@ -10,6 +10,7 @@ und ist unsichtbar (kein Eintrag im Tab "Zusätzliche Informationen"). Ändert n
 |---|---|
 | `inc/groessen.php` | Logik: Sweep nach dem Import, Zuordnung, WP-CLI-Befehle, Filter-Hooks |
 | `data/groessen.csv` | Zuordnungstabelle (Stand 12.11.2026: 290 Zeilen, alle mit Gruppe) |
+| `inc/groessen-namen.php` | Schreibweise: Buchstabengrößen von `pa_size` groß (s → S), Filter für neue Begriffe, WP-CLI für bestehende |
 
 ## Gruppen (Reihenfolge im Filter)
 
@@ -74,3 +75,15 @@ Das Plugin `media-lab-woocommerce` bleibt unverändert. Die Gruppen entstehen im
 - `pmxi_import_complete` und `pmxi_after_xml_import`, Priorität 20: Sweep nach dem Import.
 - `mlwf_auto_filter_attributes` und `mlwf_search_facet_taxonomies`: `pa_groesse` tritt an die Stelle von `pa_size` (Shop, Kategorien,
   Marken, Suche).
+
+## Schreibweise der Größennamen (seit 04.12.2026)
+
+Die Lieferanten schreiben Buchstabengrößen gemischt (MidOcean: `s`, `m`, `xl`, `xxl`, `4xl`; andere: `XXS`, `3XL`). Auf der Produktseite
+(Größenmatrix), in der Wunschliste und in der Anfrage steht der Name des `pa_size`-Begriffs. `inc/groessen-namen.php` schreibt
+Buchstabengrößen groß: `s` → `S`, `xxl` → `XXL`, `4xl` → `4XL`, `s/m` → `S/M`, `xxxl` → `XXXL`. Zahlen- und Wortgrößen (`10_S`, `104`, `6m`,
+`child` ...) bleiben unverändert.
+
+- **Neue Begriffe:** Filter `pre_insert_term` für `pa_size`, gilt auch beim Anlegen durch WP All Import.
+- **Bestehende Begriffe, einmalig:** `wp ml-groessen-namen --dry-run`, dann `wp ml-groessen-namen`. Stand 04.12.2026 betrifft das 12 von 290
+  Begriffen (m, l, xl, s, xxl, xs, 4xl, s/m, l/xl, xxxl, m/l, xl/xxl).
+- Geändert wird nur der **Name**, nie der Slug: Der Import findet die Begriffe über den Slug, `data/groessen.csv` (Spalte `slug`) bleibt gültig.

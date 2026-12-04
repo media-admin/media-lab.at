@@ -1075,6 +1075,24 @@ add_filter( 'mlw_wishlist_unit_price', function ( $price, $item, $source, $quant
 }, 10, 4 );
 
 /**
+ * Mengenstaffel fuer die Groessenmatrix (media-lab-woocommerce ab 2.43.2, Filter mlw_variation_size_matrix_extra):
+ * Die Staffel der Variante geht als Zusatzdaten an den Browser (ctx.variation.ml_price_tiers im Haken
+ * mlwUnitPriceFilters, siehe price-tiers.js im Theme). Damit rechnet die Summe auf der Produktseite mit demselben
+ * Rabatt wie die Wunschliste, und die Staffel-Tabelle laesst sich auch ohne Variantenwahl anzeigen.
+ */
+add_filter( 'mlw_variation_size_matrix_extra', function ( $extra, $variation ) {
+    if ( ! $variation instanceof WC_Product ) {
+        return $extra;
+    }
+    $raw   = get_post_meta( $variation->get_id(), '_ml_price_tiers_raw', true );
+    $tiers = $raw ? json_decode( $raw, true ) : null;
+    if ( is_array( $tiers ) && ml_price_tiers_have_discount( $tiers ) ) {
+        $extra['ml_price_tiers'] = $tiers;
+    }
+    return $extra;
+}, 10, 2 );
+
+/**
  * Mengeneinheit hinter der Zahl im Lagertext ("1.250 Stück vorrätig", media-lab-woocommerce ab 2.13.0,
  * Filter mlw_stock_unit). Die Lieferanten-Feeds liefern keine Einheit, die Produkte werden stückweise verkauft.
  * Eine Einheit am Produkt (z. B. aus Germanized, falls einmal im Einsatz) hat Vorrang.
@@ -1814,6 +1832,8 @@ require_once __DIR__ . '/inc/farbfamilien.php';
 
 // Größenfilter (11/2026): Lieferantengrößen auf normalisierte Werte in Gruppen abbilden, siehe inc/groessen.php
 require_once __DIR__ . '/inc/groessen.php';
+// Schreibweise der Konfektionsgrößen (12/2026): s -> S, xxl -> XXL (neue Begriffe automatisch, bestehende per wp ml-groessen-namen), siehe inc/groessen-namen.php
+require_once __DIR__ . '/inc/groessen-namen.php';
 
 // Kategorien (11/2026): Zielbaum mit 12 Hauptkategorien und Kollektionen, siehe inc/kategorien.php
 require_once __DIR__ . '/inc/kategorien.php';
