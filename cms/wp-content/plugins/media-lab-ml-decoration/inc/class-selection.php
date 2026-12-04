@@ -366,7 +366,7 @@ class ML_Deco_Selection {
 			}
 			if ( $cache['shares'] ) {
 				$unit  = self::textile_unit( $stored + $item, $qty, MediaLab_Wishlist_Storage::product_quantity( $pid, $stored_items ) );
-				$extra = self::share_rows( $cache['totals'], $cache['shares'][ $pos ], $qty, $all, $count, $unit, $detail );
+				$extra = self::share_rows( $cache['totals'], $cache['shares'][ $pos ], $qty, $all, $count, $unit, $detail, $pid );
 				foreach ( $extra['rows'] as $label => $value ) {
 					$display[ $label ] = $value;
 				}
@@ -519,7 +519,7 @@ class ML_Deco_Selection {
 				}
 				if ( $shares ) {
 					$unit  = isset( $items[ $i ]['unit_price'] ) && $items[ $i ]['unit_price'] !== null ? (float) $items[ $i ]['unit_price'] : null;
-					$extra = self::share_rows( $totals, $shares[ $k ], $qty, $all, $count, $unit, $detail );
+					$extra = self::share_rows( $totals, $shares[ $k ], $qty, $all, $count, $unit, $detail, $pid );
 					foreach ( $extra['rows'] as $label => $value ) {
 						$display[ $label ] = $value;
 					}
@@ -582,10 +582,11 @@ class ML_Deco_Selection {
 	 * @param int        $count  Anzahl der Einträge der Gruppe.
 	 * @param float|null $unit   Textilpreis je Stück dieses Eintrags (netto) oder null.
 	 * @param bool       $detail true = letzter Eintrag der Gruppe (trägt die ausführlichen Zeilen).
+	 * @param int        $product_id Produkt (bestimmt die Beschriftung "Textil" oder "Artikel"), 0 = Textil.
 	 * @return array{rows:array<string,string>,combined:?float}
 	 */
-	private static function share_rows( array $totals, float $share, int $qty, int $all, int $count, ?float $unit, bool $detail = true ): array {
-		$t    = ML_Deco_Calculator::payload_strings();
+	private static function share_rows( array $totals, float $share, int $qty, int $all, int $count, ?float $unit, bool $detail = true, int $product_id = 0 ): array {
+		$t    = ML_Deco_Calculator::payload_strings( $product_id );
 		$rows = [];
 		$rows[ __( 'Veredelung – Anteil', 'media-lab-ml-decoration' ) ] = $detail
 			? sprintf(
@@ -713,7 +714,7 @@ class ML_Deco_Selection {
 		foreach ( $payload['positions'] as $pos ) {
 			$posByid[ $pos['id'] ] = $pos;
 		}
-		$t = ML_Deco_Calculator::payload_strings();
+		$t = ML_Deco_Calculator::payload_strings( $product_id );
 
 		$rows  = [];
 		$sum   = 0.0;

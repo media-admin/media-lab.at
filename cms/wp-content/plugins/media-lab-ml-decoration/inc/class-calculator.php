@@ -21,6 +21,10 @@ class ML_Deco_Calculator {
 			return '';
 		}
 		$payload['productId'] = $product_id;
+		// Beschriftung der Teilsummen je nach Produktart ("Textil" bei Textilien, sonst "Artikel")
+		if ( $product_id ) {
+			$payload['i18n']['combinedParts'] = self::parts_text( $product_id );
+		}
 		// Farbwert -> Farbcode der Varianten (Positionsbilder je Farbe), nur wenn ein Produkt Farblisten hat
 		$has_colors = false;
 		foreach ( $payload['positions'] as $pos ) {
@@ -313,8 +317,40 @@ class ML_Deco_Calculator {
 		];
 	}
 
-	public static function payload_strings(): array {
-		return self::strings( true );
+	public static function payload_strings( int $product_id = 0 ): array {
+		$strings = self::strings( true );
+		if ( $product_id ) {
+			$strings['combinedParts'] = self::parts_text( $product_id );
+		}
+		return $strings;
+	}
+
+	/**
+	 * Ist das Produkt ein Textil? Ja, wenn es in der Kategorie "Textilien" (Slug textilien) oder einer ihrer Unterkategorien liegt.
+	 * Filter ml_deco_is_textile( $is_textile, $product_id ) für andere Zuordnungen.
+	 */
+	public static function is_textile( int $product_id ): bool {
+		$is = false;
+		if ( $product_id && taxonomy_exists( 'product_cat' ) ) {
+			$root = get_term_by( 'slug', 'textilien', 'product_cat' );
+			$terms = $root && ! is_wp_error( $root ) ? get_the_terms( $product_id, 'product_cat' ) : false;
+			if ( is_array( $terms ) ) {
+				foreach ( $terms as $term ) {
+					if ( (int) $term->term_id === (int) $root->term_id || term_is_ancestor_of( (int) $root->term_id, (int) $term->term_id, 'product_cat' ) ) {
+						$is = true;
+						break;
+					}
+				}
+			}
+		}
+		return (bool) apply_filters( 'ml_deco_is_textile', $is, $product_id );
+	}
+
+	/** Beschriftung der Teilsummen unter dem Gesamtpreis: "Textil" bei Textilien, sonst "Artikel". */
+	public static function parts_text( int $product_id ): string {
+		return self::is_textile( $product_id )
+			? /* translators: 1: Textilsumme, 2: Veredelungssumme */ __( 'Textil %1$s + Veredelung %2$s', 'media-lab-ml-decoration' )
+			: /* translators: 1: Artikelsumme, 2: Veredelungssumme */ __( 'Artikel %1$s + Veredelung %2$s', 'media-lab-ml-decoration' );
 	}
 
 	private static function strings( bool $show ): array {

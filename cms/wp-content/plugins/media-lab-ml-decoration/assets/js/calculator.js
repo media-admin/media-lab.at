@@ -1407,13 +1407,15 @@
 		}
 
 		/** Auswahl sofort speichern (ohne Verzögerung) und abwarten, z. B. unmittelbar vor "Zur Wunschliste hinzufügen". */
-		function flushSave() {
+		function flushSave( force ) {
 			if ( ! cfg || ! data.productId || typeof fetch !== 'function' ) {
 				return Promise.resolve();
 			}
 			clearTimeout( saveTimer );
 			var json = JSON.stringify( serialize() );
-			if ( json === lastSaved ) {
+			// force: unmittelbar vor dem Hinzufügen immer senden. Ein Gast hat seine Sitzung u. U. erst durch parallele
+			// Ajax-Aufrufe angelegt; die zuvor gespeicherte Auswahl kann dann in einer anderen Sitzung liegen.
+			if ( json === lastSaved && ! force ) {
 				return Promise.resolve();
 			}
 			lastSaved = json;
@@ -1556,7 +1558,7 @@
 			}
 
 			// Auswahl zuerst speichern: Der Eintrag übernimmt sie serverseitig (nicht aus dem Request)
-			flushSave().then( function () {
+			flushSave( true ).then( function () {
 				return wlPost( 'mlw_wishlist_add', { product_id: data.productId, variation_id: variationId, quantity: wlQuantity() } );
 			} ).then( function ( res ) {
 				if ( res.success ) {
@@ -1613,7 +1615,7 @@
 						return false;
 					}
 				}
-				return flushSave().then( function () {
+				return flushSave( true ).then( function () {
 					return true;
 				} );
 			} );
