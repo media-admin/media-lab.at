@@ -11,6 +11,36 @@
     var box = document.getElementById( 'ml-color-box' );
     if ( ! box ) return;
 
+    // Preisanzeige bei Mengen (Entscheidung Markus 04.12.2026, 14:20 Uhr): Sobald Mengen eingetragen sind und die Summe feststeht,
+    // verschwinden die Preisspanne (rot) und die Zeile "Gesamt (n Stück): X" des Shops. Zu sehen ist nur der große rote Betrag:
+    // mit gewählter Veredelung der Gesamtpreis inkl. Veredelung (.mld-price-combined, media-lab-ml-decoration), sonst die Textilsumme
+    // (.ml-price-big, hier erzeugt). Vor der Eingabe bleibt die Spanne zur Orientierung.
+    document.addEventListener( 'mlw:price-updated', function ( e ) {
+        var detail   = e && e.detail;
+        var summary  = document.querySelector( '.single-product .summary' );
+        if ( ! summary ) return;
+        var hasTotal = !! ( detail && detail.matrix && typeof detail.total === 'number' );
+        summary.classList.toggle( 'ml-price-has-total', hasTotal );
+
+        var totalEl = summary.querySelector( '.mlw-price-total' );
+        var big     = summary.querySelector( '.ml-price-big' );
+        if ( ! hasTotal || ! totalEl ) {
+            if ( big ) big.hidden = true;
+            return;
+        }
+        if ( ! big ) {
+            big = document.createElement( 'p' );
+            big.className = 'ml-price-big';
+            big.appendChild( document.createElement( 'strong' ) );
+            totalEl.insertAdjacentElement( 'afterend', big );
+        }
+        // Der Shop schreibt "Gesamt (n Stück): Betrag" ins Element, der Betrag steht hinter dem letzten ": "
+        var text = totalEl.textContent || '';
+        var idx  = text.lastIndexOf( ': ' );
+        big.firstChild.textContent = idx >= 0 ? text.slice( idx + 2 ) : text;
+        big.hidden = false;
+    } );
+
     var mq    = window.matchMedia( '(min-width: 768px)' );
     var state = null;
 

@@ -614,10 +614,18 @@
 	display: none;
 }
 
+/* Beschriftung "Gesamt inkl. Veredelung (n Stück, ca., netto)" nicht mehr sichtbar (Entscheidung Markus 04.12.2026, 14:13 Uhr);
+   für Screenreader bleibt sie im Text (visuell versteckt) */
 .mld-price-combined__label {
-	font-size: 0.95rem;
-	font-weight: 600;
-	color: var(--color-text);
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
 }
 
 /* Der Endbetrag ist die wichtigste Zahl der Seite: größer als der Stückpreis, in der Akzentfarbe */
