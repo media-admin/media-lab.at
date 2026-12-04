@@ -1783,6 +1783,9 @@ add_filter( 'mlw_variation_swatches', '__return_true' );
 // alle anderen behalten das normale Formular. Zum Abschalten diese Zeile entfernen.
 add_filter( 'mlw_variation_size_matrix', '__return_true' );
 
+// Mengenstaffel (Textil) und Veredelung rechnen mit der Gesamtmenge des Produkts (alle Farben und Größen), nicht je Eintrag
+add_filter( 'mlw_wishlist_price_by_product_quantity', '__return_true' );
+
 
 // ML-SUCHE-DATUM (23.10.2026): Live-Suche zeigt bei Produkten kein Datum (ein Erscheinungsdatum sagt bei Katalogprodukten nichts).
 // Beiträge und Seiten behalten es, die Einstellung "Datum" in Agency Core (Suche / Live-Suche) bleibt unberührt. Leerer Text statt

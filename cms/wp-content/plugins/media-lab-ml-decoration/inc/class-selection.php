@@ -274,12 +274,32 @@ class ML_Deco_Selection {
 		if ( ! class_exists( 'MediaLab_Wishlist_Storage' ) ) {
 			return $items;
 		}
-		$queues = [];
-		foreach ( (array) MediaLab_Wishlist_Storage::get_items() as $stored ) {
-			if ( is_array( $stored ) ) {
-				$queues[ self::match_key( $stored ) ][] = $stored;
-			}
+		$stored_items = array_values( array_filter( (array) MediaLab_Wishlist_Storage::get_items(), 'is_array' ) );
+		$queues       = [];
+		foreach ( $stored_items as $stored ) {
+			$queues[ self::match_key( $stored ) ][] = $stored;
 		}
+
+		// Gruppen über alle gespeicherten Einträge: gleiches Produkt, gleiche Auswahl (siehe display_items()).
+		$grouping = self::grouping_enabled();
+		$groups   = [];   // key => [ 'qty' => int[], 'next' => int, 'cache' => ?array, 'lead' => bool ]
+		foreach ( $stored_items as $n => $stored ) {
+			$dec = $stored['extras']['decoration'] ?? null;
+			$pid = (int) ( $stored['product_id'] ?? 0 );
+			if ( ! $pid || ! is_array( $dec ) || empty( $dec['lines'] ) ) {
+				continue;
+			}
+			$clean = self::sanitize( $pid, $dec );
+			if ( $clean === null ) {
+				continue;
+			}
+			$key = self::group_key( $pid, $clean ) . ( $grouping ? '' : '|' . $n );
+			if ( ! isset( $groups[ $key ] ) ) {
+				$groups[ $key ] = [ 'qty' => [], 'next' => 0, 'cache' => null, 'lead' => false ];
+			}
+			$groups[ $key ]['qty'][] = max( 1, (int) ( $stored['quantity'] ?? 1 ) );
+		}
+
 		foreach ( $items as &$item ) {
 			$key = self::match_key( $item );
 			if ( empty( $queues[ $key ] ) ) {
@@ -295,17 +315,64 @@ class ML_Deco_Selection {
 			if ( $clean === null ) {
 				continue;
 			}
-			$qty  = max( 1, (int) ( $item['quantity'] ?? 1 ) );
-			$rows = self::rows( $pid, $clean, $qty, true, self::textile_unit( $stored + $item, $qty ) );
-			if ( ! $rows ) {
+			$qty = max( 1, (int) ( $item['quantity'] ?? 1 ) );
+
+			$gkey = null;
+			foreach ( array_keys( $groups ) as $candidate ) {
+				if ( strpos( $candidate, self::group_key( $pid, $clean ) ) === 0 && $groups[ $candidate ]['next'] < count( $groups[ $candidate ]['qty'] ) ) {
+					$gkey = $candidate;
+					break;
+				}
+			}
+			$group = $gkey !== null ? $groups[ $gkey ] : null;
+
+			if ( $group === null || count( $group['qty'] ) === 1 ) {
+				// Einzelner Eintrag: Berechnung wie bisher
+				$rows = self::rows( $pid, $clean, $qty, true, self::textile_unit( $stored + $item, $qty ) );
+				if ( ! $rows ) {
+					continue;
+				}
+				if ( $gkey !== null ) {
+					$groups[ $gkey ]['next']++;
+				}
+				$display = is_array( $item['config_display'] ?? null ) ? $item['config_display'] : [];
+				foreach ( $rows as $label => $value ) {
+					$display[ $label ] = $value;
+				}
+				$item['config_display'] = $display;
+				$item = self::attach_files( $item, $clean );
+				continue;
+			}
+
+			// Mehrere Einträge: einmal über die Gesamtmenge rechnen, Anteil je Eintrag
+			$all = array_sum( $group['qty'] );
+			if ( $groups[ $gkey ]['cache'] === null ) {
+				$totals = null;
+				$rows   = self::rows( $pid, $clean, $all, true, null, $totals );
+				$groups[ $gkey ]['cache'] = [ 'rows' => $rows, 'totals' => $totals, 'shares' => $totals ? self::distribute( (float) $totals['sum'], $group['qty'] ) : null ];
+			}
+			$cache = $groups[ $gkey ]['cache'];
+			$pos   = $groups[ $gkey ]['next']++;
+			if ( ! $cache['rows'] ) {
 				continue;
 			}
 			$display = is_array( $item['config_display'] ?? null ) ? $item['config_display'] : [];
-			foreach ( $rows as $label => $value ) {
+			foreach ( $cache['rows'] as $label => $value ) {
 				$display[ $label ] = $value;
 			}
+			if ( $cache['shares'] ) {
+				$unit  = self::textile_unit( $stored + $item, $qty, MediaLab_Wishlist_Storage::product_quantity( $pid, $stored_items ) );
+				$extra = self::share_rows( $cache['totals'], $cache['shares'][ $pos ], $qty, $all, count( $group['qty'] ), $unit );
+				foreach ( $extra['rows'] as $label => $value ) {
+					$display[ $label ] = $value;
+				}
+			}
 			$item['config_display'] = $display;
-			$item = self::attach_files( $item, $clean );
+			// Die Logo-Dateien hängen nur am ersten Eintrag der Gruppe, sonst ginge dieselbe Datei mehrfach in die Mail
+			if ( ! $groups[ $gkey ]['lead'] ) {
+				$groups[ $gkey ]['lead'] = true;
+				$item = self::attach_files( $item, $clean );
+			}
 		}
 		unset( $item );
 		return $items;
@@ -374,7 +441,13 @@ class ML_Deco_Selection {
 		if ( ! is_array( $items ) || ! $items ) {
 			return $items;
 		}
-		foreach ( $items as &$item ) {
+
+		// Einträge mit Veredelung prüfen und zu Gruppen zusammenfassen: gleiches Produkt, gleiche Auswahl (alle Farben
+		// und Größen). Die Veredelung wird je Gruppe einmal über die Gesamtmenge gerechnet (Einrichtung, Vorkosten,
+		// Mindermengen-Zuschlag, Staffel) und anteilig auf die Einträge verteilt.
+		$grouping = self::grouping_enabled();
+		$groups   = [];
+		foreach ( $items as $i => $item ) {
 			$stored = $item['extras']['decoration'] ?? null;
 			$pid    = (int) ( $item['product_id'] ?? 0 );
 			if ( ! $pid || ! is_array( $stored ) || empty( $stored['lines'] ) ) {
@@ -385,37 +458,155 @@ class ML_Deco_Selection {
 			if ( $clean === null ) {
 				continue;
 			}
-			$qty    = max( 1, (int) ( $item['quantity'] ?? 1 ) );
-			$unit   = isset( $item['unit_price'] ) && $item['unit_price'] !== null ? (float) $item['unit_price'] : null;
+			$key = self::group_key( $pid, $clean ) . ( $grouping ? '' : '|' . $i );
+			if ( ! isset( $groups[ $key ] ) ) {
+				$groups[ $key ] = [ 'pid' => $pid, 'clean' => $clean, 'idx' => [], 'qty' => [] ];
+			}
+			$groups[ $key ]['idx'][] = $i;
+			$groups[ $key ]['qty'][] = max( 1, (int) ( $item['quantity'] ?? 1 ) );
+		}
+
+		foreach ( $groups as $g ) {
+			$pid   = $g['pid'];
+			$clean = $g['clean'];
+			$count = count( $g['idx'] );
+
+			if ( $count === 1 ) {
+				$i      = $g['idx'][0];
+				$qty    = $g['qty'][0];
+				$unit   = isset( $items[ $i ]['unit_price'] ) && $items[ $i ]['unit_price'] !== null ? (float) $items[ $i ]['unit_price'] : null;
+				$totals = null;
+				$rows   = self::rows( $pid, $clean, $qty, (bool) $own_list, $unit, $totals );
+				if ( ! $rows ) {
+					continue;
+				}
+				$display = is_array( $items[ $i ]['config_display'] ?? null ) ? $items[ $i ]['config_display'] : [];
+				foreach ( $rows as $label => $value ) {
+					$display[ $label ] = $value;
+				}
+				$items[ $i ]['config_display'] = $display;
+
+				// Summe der Zeile (und damit die Gesamtsumme der Wunschliste) inklusive Veredelung: Sonst sähe der Kunde
+				// nur den Textilpreis und müsste die Veredelung selbst dazurechnen. Der Stückpreis bleibt der Textilpreis; die
+				// Hinweise "zzgl./inkl. Veredelung" unter den Preisen setzt assets/js/wishlist-notes.js (die Vorlage der
+				// Wunschliste gibt die Preise selbst aus und kennt keine Zusätze).
+				if ( $totals && $totals['combined'] !== null ) {
+					$items[ $i ]['line_total']      = $totals['combined'];
+					$items[ $i ]['line_total_html'] = wc_price( $totals['combined'] );
+				}
+				continue;
+			}
+
+			// Mehrere Einträge (zum Beispiel mehrere Größen): einmal über die Gesamtmenge rechnen
+			$all    = array_sum( $g['qty'] );
 			$totals = null;
-			$rows   = self::rows( $pid, $clean, $qty, (bool) $own_list, $unit, $totals );
+			$rows   = self::rows( $pid, $clean, $all, (bool) $own_list, null, $totals );
 			if ( ! $rows ) {
 				continue;
 			}
-			$display = is_array( $item['config_display'] ?? null ) ? $item['config_display'] : [];
-			foreach ( $rows as $label => $value ) {
-				$display[ $label ] = $value;
-			}
-			$item['config_display'] = $display;
-
-			// Summe der Zeile (und damit die Gesamtsumme der Wunschliste) inklusive Veredelung: Sonst sähe der Kunde
-			// nur den Textilpreis und müsste die Veredelung selbst dazurechnen. Der Stückpreis bleibt der Textilpreis; die
-			// Hinweise "zzgl./inkl. Veredelung" unter den Preisen setzt assets/js/wishlist-notes.js (die Vorlage der
-			// Wunschliste gibt die Preise selbst aus und kennt keine Zusätze).
-			if ( $totals && $totals['combined'] !== null ) {
-				$item['line_total']      = $totals['combined'];
-				$item['line_total_html'] = wc_price( $totals['combined'] );
+			$shares = $totals ? self::distribute( (float) $totals['sum'], $g['qty'] ) : null;
+			foreach ( $g['idx'] as $k => $i ) {
+				$qty     = $g['qty'][ $k ];
+				$display = is_array( $items[ $i ]['config_display'] ?? null ) ? $items[ $i ]['config_display'] : [];
+				foreach ( $rows as $label => $value ) {
+					$display[ $label ] = $value;
+				}
+				if ( $shares ) {
+					$unit  = isset( $items[ $i ]['unit_price'] ) && $items[ $i ]['unit_price'] !== null ? (float) $items[ $i ]['unit_price'] : null;
+					$extra = self::share_rows( $totals, $shares[ $k ], $qty, $all, $count, $unit );
+					foreach ( $extra['rows'] as $label => $value ) {
+						$display[ $label ] = $value;
+					}
+					if ( $extra['combined'] !== null ) {
+						$items[ $i ]['line_total']      = $extra['combined'];
+						$items[ $i ]['line_total_html'] = wc_price( $extra['combined'] );
+					}
+				}
+				$items[ $i ]['config_display'] = $display;
 			}
 		}
-		unset( $item );
 		return $items;
+	}
+
+	/** Sind die Einträge eines Produkts zu einer gemeinsamen Berechnung zusammengefasst? (Filter mlw_wishlist_price_by_product_quantity) */
+	private static function grouping_enabled(): bool {
+		return class_exists( 'MediaLab_Wishlist_Storage' ) && method_exists( 'MediaLab_Wishlist_Storage', 'price_by_product_quantity' ) && MediaLab_Wishlist_Storage::price_by_product_quantity();
+	}
+
+	/** Gruppenschlüssel: gleiches Produkt und gleiche (bereinigte) Auswahl. */
+	private static function group_key( int $product_id, array $clean ): string {
+		return $product_id . '|' . md5( (string) wp_json_encode( $clean ) );
+	}
+
+	/**
+	 * Betrag anteilig nach Menge auf die Einträge verteilen (auf Cent gerundet, der letzte Eintrag erhält den Rest,
+	 * damit die Summe der Anteile genau dem Betrag entspricht).
+	 *
+	 * @param float $sum  Zu verteilender Betrag.
+	 * @param int[] $qtys Mengen der Einträge.
+	 * @return float[] Anteile in der Reihenfolge der Mengen.
+	 */
+	public static function distribute( float $sum, array $qtys ): array {
+		$qtys  = array_values( array_map( 'intval', $qtys ) );
+		$total = array_sum( $qtys );
+		$last  = count( $qtys ) - 1;
+		$out   = [];
+		$given = 0.0;
+		foreach ( $qtys as $k => $q ) {
+			if ( $k === $last || $total <= 0 ) {
+				$share = round( $sum - $given, 2 );
+			} else {
+				$share  = round( $sum * $q / $total, 2 );
+				$given += $share;
+			}
+			$out[] = $share;
+		}
+		return $out;
+	}
+
+	/**
+	 * Zeilen für einen Eintrag einer gemeinsam berechneten Gruppe: Hinweis auf die gemeinsame Berechnung samt Anteil
+	 * des Eintrags und, wenn der Textilpreis bekannt ist, "Gesamt inkl. Veredelung" für diesen Eintrag.
+	 *
+	 * @param array      $totals Summen der Gruppe (aus rows()).
+	 * @param float      $share  Anteil dieses Eintrags an der Veredelungssumme.
+	 * @param int        $qty    Menge dieses Eintrags.
+	 * @param int        $all    Gesamtmenge der Gruppe.
+	 * @param int        $count  Anzahl der Einträge der Gruppe.
+	 * @param float|null $unit   Textilpreis je Stück dieses Eintrags (netto) oder null.
+	 * @return array{rows:array<string,string>,combined:?float}
+	 */
+	private static function share_rows( array $totals, float $share, int $qty, int $all, int $count, ?float $unit ): array {
+		$t    = ML_Deco_Calculator::payload_strings();
+		$rows = [];
+		$rows[ __( 'Veredelung – gemeinsame Berechnung', 'media-lab-ml-decoration' ) ] = sprintf(
+			/* translators: 1: Gesamtmenge, 2: Anzahl Einträge, 3: Menge dieses Eintrags, 4: Anteil */
+			__( 'Für alle %1$d Stück dieses Produkts zusammen gerechnet (%2$d Einträge). Anteil dieses Eintrags (%3$d Stück): %4$s', 'media-lab-ml-decoration' ),
+			$all,
+			$count,
+			$qty,
+			self::plain( $share )
+		);
+		$combined = null;
+		if ( $unit !== null ) {
+			$textile  = round( $unit * $qty, 2 );
+			$combined = round( $textile + $share, 2 );
+			$rows[ $t['combined'] ] = sprintf(
+				/* translators: 1: Gesamtbetrag, 2: Stückzahl, 3: Textilsumme, 4: Veredelungssumme */
+				__( '%1$s bei %2$d Stück (%3$s) – unverbindliche Schätzung', 'media-lab-ml-decoration' ),
+				self::plain( $combined ),
+				$qty,
+				sprintf( $t['combinedParts'], self::plain( $textile ), self::plain( $share ) )
+			) . ( ! empty( $totals['request'] ) ? '. ' . $t['requestNote'] : '' );
+		}
+		return [ 'rows' => $rows, 'combined' => $combined ];
 	}
 
 	/**
 	 * Textilpreis je Stück (netto, wie in der Wunschliste) für einen Eintrag der Wunschliste oder Anfrage.
 	 * null, wenn er sich nicht sicher bestimmen lässt (Variante fehlt, Produkt weg, kein Preis).
 	 */
-	private static function textile_unit( array $entry, int $qty ): ?float {
+	private static function textile_unit( array $entry, int $qty, ?int $price_qty = null ): ?float {
 		if ( ! function_exists( 'wc_get_product' ) ) {
 			return null;
 		}
@@ -434,7 +625,8 @@ class ML_Deco_Selection {
 		}
 		$unit = (float) $price;
 		if ( empty( $entry['config'] ) ) {
-			$unit = (float) apply_filters( 'mlw_wishlist_unit_price', $unit, $entry, $source, $qty );
+			// $price_qty: Gesamtmenge des Produkts, wenn die Staffel darüber läuft (mlw_wishlist_price_by_product_quantity)
+			$unit = (float) apply_filters( 'mlw_wishlist_unit_price', $unit, $entry, $source, $price_qty ?? $qty );
 		}
 		return $unit;
 	}
