@@ -1,0 +1,111 @@
+/*
+ * Farbauswahl unter der Galerie (inc/farbe-links.php, assets/farbe-links.js).
+ * Ab 768 px (Breakpoint md im Theme): Galerie und Farbbox links untereinander, die Zusammenfassung rechts über beide Zeilen.
+ * Alles übrige (Tabs, ähnliche Produkte) bleibt über die volle Breite. Spalten- und Zeilenabstand (gap) bleiben wie im Theme.
+ */
+
+/* Farbbox ohne Inhalt (unter 768 px, oder Skript noch nicht gelaufen) nimmt keinen Platz */
+.ml-color-box:empty {
+	display: none;
+}
+
+/* Farbauswahl links: grauer Strich darüber (trennt sie von den Vorschaubildern) und darunter (trennt sie vom Tab-Bereich),
+   Entscheidung Markus 04.12.2026, 13:16 und 13:22 Uhr */
+.ml-color-field {
+	padding: 2.5rem 0 3rem;   /* Oben (Strich bis "Farbe") 2,5 rem, unten (Farbkreise bis Strich) 3 rem, wie vom unteren Strich bis zum Tab-Bereich (64 px Theme-Abstand minus 16 px = 48 px) */
+	border-top: 1px solid var(--color-border);
+	border-bottom: 1px solid var(--color-border);
+}
+
+.ml-color-field__label {
+	margin: 0 0 1.5rem;
+	font-weight: 700;
+}
+
+/* Farbkreise über die volle Breite der Spalte (wie Galerie und Striche): Spalten von Kreisbreite, der Rest verteilt sich dazwischen,
+   die erste Spalte steht links bündig, die letzte rechts bündig. Farben mit Namen belegen je 3 Spalten. */
+.ml-color-field .mlw-swatches {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, 2.25rem);
+	justify-content: space-between;
+	gap: 0.75rem 0.5rem;
+}
+
+.ml-color-field .mlw-swatches .mlw-swatch--text {
+	grid-column: span 3;
+	min-width: 0;
+	white-space: nowrap;
+}
+
+/* Farben ohne Farbkreis (nur Name, z. B. asphalt, mocha, sage) ans Ende der Reihe; die Reihenfolge untereinander bleibt */
+.ml-color-left .mlw-swatches .mlw-swatch--text {
+	order: 1;
+}
+
+.ml-color-field .mlw-swatches__current {
+	margin-top: 0.5rem;
+}
+
+/* Die Farb-Zeile im Variationsformular (mit der Überschrift "Farbe") entfällt, wenn die Farbkreise links stehen.
+   Das Theme setzt tr auf display: block, deshalb mit !important. */
+.single-product form.variations_form table.variations tr.ml-color-moved {
+	display: none !important;
+}
+
+/* Größenmatrix: Reihenfolge Kacheln, "Zurücksetzen", Gesamtmenge (der Link steht im Skript der Matrix hinter der Summe) */
+.ml-color-left .mlw-size-matrix {
+	display: flex;
+	flex-direction: column;
+}
+
+.ml-color-left .mlw-size-matrix > .mlw-size-matrix__hint { order: 0; }
+.ml-color-left .mlw-size-matrix > .mlw-size-matrix__grid { order: 1; }
+
+.ml-color-left .mlw-size-matrix > .reset_variations {
+	order: 2;
+	align-self: flex-start;
+	margin-top: 0.5rem;
+}
+
+.ml-color-left .mlw-size-matrix > .mlw-size-matrix__sum { order: 3; }
+
+@media (min-width: 768px) {
+	.single-product.ml-color-left div.product {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-rows: auto 1fr;
+		align-items: start;
+	}
+
+	.single-product.ml-color-left div.product > * {
+		grid-column: 1 / -1;
+	}
+
+	.single-product.ml-color-left div.product > .woocommerce-product-gallery,
+	.single-product.ml-color-left div.product > .ml-color-box {
+		grid-column: 1;
+		width: auto;
+		max-width: none;
+	}
+
+	.single-product.ml-color-left div.product > .woocommerce-product-gallery {
+		grid-row: 1;
+	}
+
+	.single-product.ml-color-left div.product > .ml-color-box {
+		grid-row: 2;
+		margin-top: -1.5rem;   /* Theme-Zeilenabstand 64 px, hier etwa 40 px zwischen Vorschaubildern und oberem Strich */
+	}
+
+	/* Abstand zwischen dem unteren Strich und dem Tab-Bereich: etwa 48 px statt 24 px (Theme-Abstand 64 px minus 16 px) */
+	.single-product.ml-color-left:not(.mlw-tabs-under-gallery) div.product > .woocommerce-tabs {
+		margin-top: -1rem;
+	}
+
+	.single-product.ml-color-left div.product > .summary {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		width: auto;
+		max-width: none;
+	}
+}

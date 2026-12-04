@@ -61,10 +61,17 @@ class ML_Deco_Render {
 		echo '<div class="mld">';
 
 		// Auswahl + Preisrechner (nur wenn aktiviert), darunter die Übersicht aller Möglichkeiten
+		$overviewAcc = false;
 		$withCalc = ML_Deco_Settings::calc_enabled() && apply_filters( 'ml_deco_calculator_enabled', true, $product_id );
 		if ( $withCalc ) {
 			echo ML_Deco_Calculator::markup( $data, $pricelist, $show, $factor, $handling, $product_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- intern escaped / JSON-kodiert
-			echo '<h3 class="mld__h">' . esc_html__( 'Alle Möglichkeiten im Überblick', 'media-lab-ml-decoration' ) . '</h3>';
+			// Übersicht aller Möglichkeiten: standardmäßig zugeklappt (Entscheidung Markus 04.12.2026), per Filter ml_deco_overview_accordion abschaltbar
+			if ( apply_filters( 'ml_deco_overview_accordion', true, $product_id ) ) {
+				$overviewAcc = true;
+				echo '<details class="mld-overview"><summary class="mld-overview__summary"><h3 class="mld__h">' . esc_html__( 'Alle Möglichkeiten im Überblick', 'media-lab-ml-decoration' ) . '</h3></summary><div class="mld-overview__body">';
+			} else {
+				echo '<h3 class="mld__h">' . esc_html__( 'Alle Möglichkeiten im Überblick', 'media-lab-ml-decoration' ) . '</h3>';
+			}
 		}
 
 		// Bilder der Druckpositionen: Sind sie schon im Auswahlbereich oben zu sehen, entfallen sie im Überblick darunter.
@@ -90,6 +97,9 @@ class ML_Deco_Render {
 		if ( $printed === 0 ) {
 			ob_end_clean();
 			return '';
+		}
+		if ( $overviewAcc ) {
+			echo '</div></details>';
 		}
 
 		$note = $show ? ML_Deco_Settings::price_note() : ML_Deco_Settings::noprice_note();

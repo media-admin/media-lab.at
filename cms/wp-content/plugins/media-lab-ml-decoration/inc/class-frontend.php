@@ -127,7 +127,8 @@ class ML_Deco_Frontend {
 			'title'    => ML_Deco_Settings::tab_title(),
 			'priority' => 5, // vor "Zusätzliche Informationen" (20) und "Bewertungen" (30), also der erste Tab
 			'callback' => static function () use ( $id ) {
-				echo ML_Deco_Render::render( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- Render escaped intern
+				$html = ML_Deco_Render::render( $id );
+				echo $html; // phpcs:ignore WordPress.Security.EscapeOutput -- Render escaped intern
 			},
 		];
 		return $tabs;

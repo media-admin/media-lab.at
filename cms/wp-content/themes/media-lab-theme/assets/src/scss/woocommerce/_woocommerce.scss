@@ -272,23 +272,30 @@
         flex:      1;
         min-width: 0;
 
+        // Vorschaubilder: sechs je Reihe, die Reihe schließt links und rechts bündig mit dem Hauptbild ab (Entscheidung Markus 04.12.2026).
+        // Der Rahmen der aktiven Vorschau liegt als Outline innen, damit das Bild selbst bis an den Rand reicht.
         .flex-control-thumbs {
-            display:    flex;
-            gap:        $spacing-2;
-            padding:    $spacing-2 0;
-            list-style: none;
-            margin:     0;
+            display:               grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap:                   $spacing-3;
+            padding:               $spacing-3 0 0;
+            list-style:            none;
+            margin:                0;
 
             li {
-                width:         72px;
-                height:        72px;
-                cursor:        pointer;
-                border:        2px solid transparent;
-                border-radius: $radius-sm;
-                overflow:      hidden;
-                transition:    border-color $transition-base;
+                width:          auto;
+                height:         auto;
+                aspect-ratio:   1 / 1;
+                margin:         0;
+                cursor:         pointer;
+                border:         0;
+                border-radius:  $radius-sm;
+                overflow:       hidden;
+                outline:        2px solid transparent;
+                outline-offset: -2px;
+                transition:     outline-color $transition-base;
 
-                &.flex-active { border-color: $color-primary; }
+                &.flex-active { outline-color: $color-primary; }
                 img { width: 100%; height: 100%; object-fit: cover; display: block; }
             }
         }

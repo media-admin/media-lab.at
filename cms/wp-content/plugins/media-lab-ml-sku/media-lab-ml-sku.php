@@ -1109,46 +1109,171 @@ add_filter( 'mlw_stock_unit', function ( $unit ) {
  * (siehe woocommerce_available_variation-Filter oben, liefert die Daten
  * bereits im initialen Varianten-JSON mit, kein AJAX-Nachladen noetig).
  */
-add_action( 'woocommerce_single_product_summary', function() {
-    global $product;
+/**
+ * Inhalt des Tabs "Preisstaffel" (Markup). Leer, wenn es nichts anzuzeigen gibt.
+ * Einfache und variable Produkte: Tabelle serverseitig gerendert, immer sichtbar (bei variablen Produkten Preisspanne je Stufe
+ * ueber alle Varianten). price-tiers.js (Theme) markiert nur die aktive Stufe.
+ */
+function ml_price_tiers_accordion_html( $product ): string {
     if ( ! $product instanceof WC_Product ) {
-        return;
+        return '';
     }
+
+    // Überschrift wie "Veredelung wählen" im Tab daneben (gleiche Klasse mld__h aus media-lab-ml-decoration: Schrift, Größe, Farbe)
+    $intro = '<h3 class="mld__h ml-price-tiers__intro">' . esc_html__( 'Stückpreis nach Gesamtmenge', 'media-lab-ml-sku' ) . '</h3>';
 
     if ( $product->is_type( 'simple' ) ) {
         $tiers = ml_get_simple_product_price_tiers( $product->get_id() );
         if ( ! $tiers || ! ml_price_tiers_have_discount( $tiers ) ) {
-            return;
+            return '';
         }
         // Konfigurierbare Produkte haben im Wizard eine eigene Staffel-Tabelle (Schritt Menge): nicht doppelt ausgeben
         if ( function_exists( 'get_field' ) && get_field( 'is_configurable', $product->get_id() ) ) {
-            return;
+            return '';
         }
         // Staffel und Einzelpreis fuer price-tiers.js: der Preis oben passt sich der Menge im Mengenfeld an
-        printf( '<div class="ml-price-tiers" data-ml-base="%s" data-ml-tiers="%s">', esc_attr( (string) (float) $product->get_price() ), esc_attr( wp_json_encode( $tiers ) ) );
-        echo '<h3 class="ml-price-tiers__title">' . esc_html__( 'Mengenrabatt', 'media-lab-ml-sku' ) . '</h3>';
-        echo '<table class="ml-price-tiers__table"><tbody>';
         $basePrice = (float) $product->get_price();
+        $html  = sprintf( '<div class="ml-price-tiers" data-ml-base="%s" data-ml-tiers="%s">', esc_attr( (string) $basePrice ), esc_attr( wp_json_encode( $tiers ) ) );
+        $html .= $intro . '<table class="ml-price-tiers__table"><tbody>';
         foreach ( $tiers as $tier ) {
             $tierPrice = round( $basePrice * ( 1 - ( $tier['discount_percent'] ?? 0 ) / 100 ), 2 );
-            printf(
+            $html .= sprintf(
                 '<tr><td>%s %d</td><td>%s</td></tr>',
                 esc_html__( 'ab', 'media-lab-ml-sku' ),
                 (int) $tier['min_quantity'],
                 wc_price( $tierPrice )
             );
         }
-        echo '</tbody></table></div>';
-        return;
+        return $html . '</tbody></table></div>';
     }
 
     if ( $product->is_type( 'variable' ) ) {
-        echo '<div class="ml-price-tiers ml-price-tiers--variable" style="display:none;">';
-        echo '<h3 class="ml-price-tiers__title">' . esc_html__( 'Mengenrabatt', 'media-lab-ml-sku' ) . '</h3>';
-        echo '<table class="ml-price-tiers__table"><tbody></tbody></table>';
-        echo '</div>';
+        $rows = ml_price_tiers_variable_rows( $product );
+        if ( ! $rows ) {
+            return '';
+        }
+        // Immer sichtbar und serverseitig gerendert: unabhängig von Farbe und Menge (price-tiers.js markiert nur die aktive Stufe)
+        $html = '<div class="ml-price-tiers ml-price-tiers--variable">' . $intro . '<table class="ml-price-tiers__table"><tbody>';
+        foreach ( $rows as $row ) {
+            $html .= '<tr><td>' . esc_html( $row['label'] ) . '</td><td>' . $row['price'] . '</td><td>' . esc_html( $row['rate'] ) . '</td></tr>';
+        }
+        return $html . '</tbody></table></div>';
     }
-}, 33 ); // nach dem Preis (32), vorher 15
+
+    return '';
+}
+
+/**
+ * Zeilen der Staffel-Tabelle bei variablen Produkten: je Stufe Mindestmenge, Stückpreis (kleinster bis größter Preis über alle
+ * Varianten, jede Variante mit ihrer eigenen Staffel) und Rabatt. Stufen aus der ersten Variante mit Staffel (aufsteigende ID),
+ * dieselbe Regel wie matrixTiers() in price-tiers.js. Leer, wenn keine Variante eine Rabatt-Staffel hat.
+ */
+function ml_price_tiers_variable_rows( WC_Product $product ): array {
+    static $cache = [];
+    $cache_key = $product->get_id();
+    if ( isset( $cache[ $cache_key ] ) ) {
+        return $cache[ $cache_key ];
+    }
+
+    $ids = $product->get_children();
+    sort( $ids, SORT_NUMERIC );
+
+    $items = [];
+    $ref   = null;
+    foreach ( $ids as $variation_id ) {
+        $variation = wc_get_product( $variation_id );
+        if ( ! $variation || ! $variation->variation_is_visible() ) {
+            continue;
+        }
+        $price = wc_get_price_to_display( $variation );
+        if ( $price === '' || $price === null ) {
+            continue;
+        }
+        $raw   = get_post_meta( $variation_id, '_ml_price_tiers_raw', true );
+        $tiers = $raw ? json_decode( $raw, true ) : null;
+        $tiers = ( is_array( $tiers ) && ml_price_tiers_have_discount( $tiers ) ) ? $tiers : null;
+        if ( $ref === null && $tiers ) {
+            $ref = $tiers;
+        }
+        $items[] = [ (float) $price, $tiers ];
+    }
+
+    $rows = [];
+    if ( $ref && $items ) {
+        $money = static function ( float $value ): string {
+            return wc_price( $value );
+        };
+        foreach ( $ref as $tier ) {
+            $min  = (int) ( $tier['min_quantity'] ?? 0 );
+            $low  = null;
+            $high = null;
+            foreach ( $items as [ $base, $own ] ) {
+                $discount = 0.0;
+                $best     = -1;
+                foreach ( (array) $own as $t ) {
+                    $t_min = (int) ( $t['min_quantity'] ?? 0 );
+                    if ( $min >= $t_min && $t_min > $best ) {
+                        $best     = $t_min;
+                        $discount = (float) ( $t['discount_percent'] ?? 0 );
+                    }
+                }
+                $unit = round( $base * ( 1 - $discount / 100 ), 2 );
+                $low  = $low === null ? $unit : min( $low, $unit );
+                $high = $high === null ? $unit : max( $high, $unit );
+            }
+            if ( $low === null ) {
+                continue;
+            }
+            if ( $low === $high ) {
+                $price_html = $money( $low );
+            } elseif ( function_exists( 'wc_format_price_range' ) ) {
+                $price_html = wc_format_price_range( $low, $high );
+            } else {
+                $price_html = $money( $low ) . ' – ' . $money( $high );
+            }
+            $rate  = (float) ( $tier['discount_percent'] ?? 0 );
+            $rows[] = [
+                'label' => sprintf( /* translators: %d: Mindestmenge */ __( 'ab %d Stück', 'media-lab-ml-sku' ), $min ),
+                'price' => $price_html,
+                'rate'  => $rate > 0 ? '−' . rtrim( rtrim( number_format( $rate, 2, ',', '' ), '0' ), ',' ) . ' %' : '',
+            ];
+        }
+    }
+
+    $cache[ $cache_key ] = $rows;
+    return $rows;
+}
+
+/**
+ * Gibt es auf dieser Produktseite eine Mengenstaffel anzuzeigen? Einfache Produkte: Staffel mit Rabatt (nicht konfigurierbar);
+ * variable Produkte: mindestens eine Variante mit Rabatt-Staffel. Ohne Staffel gibt es den Tab nicht.
+ */
+function ml_price_tiers_on_page( $product ): bool {
+    if ( ! $product instanceof WC_Product ) {
+        return false;
+    }
+    return ml_price_tiers_accordion_html( $product ) !== '';
+}
+
+/**
+ * Tab "Preisstaffel" direkt hinter dem Tab "Veredelung" (media-lab-ml-decoration, Prio 5); weitere Tabs folgen danach
+ * (Zusaetzliche Informationen 20, Bewertungen 30). Entscheidung Markus 04.12.2026.
+ */
+add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
+    global $product;
+    if ( ! ml_price_tiers_on_page( $product ) ) {
+        return $tabs;
+    }
+    $tabs['ml_price_tiers'] = [
+        'title'    => __( 'Preisstaffel', 'media-lab-ml-sku' ),
+        'priority' => 6,
+        'callback' => static function () {
+            global $product;
+            echo ml_price_tiers_accordion_html( $product ); // phpcs:ignore WordPress.Security.EscapeOutput -- Markup oben escaped
+        },
+    ];
+    return $tabs;
+}, 20 );
 
 // ── Anbindung an media-lab-woocommerce ab 2.10.0 (Einzelprodukt-Layout, Produktkarten) ──────────
 // Layout, Beschreibung, Mengenfeld, Marke und Preisreihenfolge kommen aus dem Starter-Kit (Filter im
@@ -1843,6 +1968,9 @@ require_once __DIR__ . '/inc/geschlecht.php';
 
 // Konfigurator: Bildwechsel mit der Farbauswahl (11/2026), siehe inc/konfigurator-bilder.php
 require_once __DIR__ . '/inc/konfigurator-bilder.php';
+
+// Farbauswahl unter der Galerie (12/2026), siehe inc/farbe-links.php
+require_once __DIR__ . '/inc/farbe-links.php';
 
 // Kategorie-Filter im Shop und Gruppen in der Filterleiste (11/2026), siehe inc/kategorie-filter.php
 require_once __DIR__ . '/inc/kategorie-filter.php';

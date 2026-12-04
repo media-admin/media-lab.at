@@ -945,3 +945,166 @@
 .mld-calc__preview-note {
 	margin: 0.375rem 0 0;
 }
+
+/* Tab "Preisstaffel" (media-lab-ml-sku): Stückpreis nach Gesamtmenge */
+.ml-price-tiers__intro {
+	margin: 0 0 0.75rem;   /* Schrift, Größe und Farbe wie "Veredelung wählen" (Klasse mld__h am selben Element) */
+	font-size: 1.15rem;
+}
+
+/* Die Box im Tab beginnt auf derselben Höhe wie "Veredelung wählen": das Theme gibt ihr sonst 32 px Abstand oben und unten */
+.single-product .woocommerce-tabs .ml-price-tiers {
+	margin: 0;
+}
+
+.ml-price-tiers__table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.95rem;
+}
+
+.ml-price-tiers__table td {
+	padding: 0.5rem 0;
+	border-top: 1px solid var(--color-border);
+}
+
+.ml-price-tiers__table td:not(:first-child) {
+	text-align: right;
+}
+
+.ml-price-tiers__table td:last-child:not(:first-child) {
+	color: var(--color-text-muted);
+}
+
+.ml-price-tiers__table tr.is-active td {
+	font-weight: 700;
+	color: var(--color-primary);
+}
+
+/* Tab-Bereich näher an den Preis: Das Theme hält 64 px Abstand (gap) zwischen Galerie/Zusammenfassung und den Tabs, hier bleiben etwa 24 px.
+   Konfigurierbare Produkte (Tabs unter der Galerie) haben ihr eigenes Raster. */
+.single-product:not(.mlw-tabs-under-gallery) div.product > .woocommerce-tabs {
+	margin-top: -2.5rem;
+}
+
+/* Preisstaffel bei variablen Produkten immer sichtbar (Tabelle kommt serverseitig, Entscheidung Markus 04.12.2026).
+   Schützt auch vor einem älteren Theme-Build, dessen price-tiers.js die Box beim Laden versteckt. */
+.single-product .woocommerce-tabs .ml-price-tiers--variable {
+	display: block !important;
+}
+
+/* Preisstaffel: Tabelle über die volle Breite des Tabs (überschreibt max-width und Zellenabstand des Themes) */
+.single-product .woocommerce-tabs .ml-price-tiers__table {
+	width: 100%;
+	max-width: none;
+	font-size: var(--text-base);   /* wie "Brust links · 10 × 10 cm" im Tab Veredelung (das Theme setzt sonst text-sm) */
+}
+
+.single-product .woocommerce-tabs .ml-price-tiers__table td {
+	padding: 0.6rem 0;
+	white-space: nowrap;
+}
+
+/* Tab-Bereich als eine Einheit: ein dunkelgrauer Block mit Tab-Leiste und Inhalt (Entscheidung Markus 04.12.2026).
+   Innenabstand links/rechts 2,5 rem (Wunsch 04.12.2026, 13:16 Uhr). */
+.single-product div.product > .woocommerce-tabs {
+	padding: 0 2.5rem 2rem;
+	background: var(--color-card-bg);
+	border-radius: 0.5rem;
+}
+
+/* Tab-Titel (Veredelung, Preisstaffel) größer; der erste Titel steht bündig mit dem Inhalt */
+.single-product div.product > .woocommerce-tabs ul.tabs li a {
+	padding: 1.25rem 1.5rem;
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.single-product div.product > .woocommerce-tabs ul.tabs li:first-child a {
+	padding-left: 0;
+}
+
+/* Tab "Veredelung" schlichter, ohne Karten: Auswahl und Übersicht stehen direkt auf dem Grau des Tabs, Linien trennen die Positionen */
+.woocommerce-tabs .mld-calc {
+	padding: 0;
+	background: none;
+	border: 0;
+	border-radius: 0;
+}
+
+.woocommerce-tabs .mld-calc__pos {
+	padding: 0.75rem 0 1rem;
+	border: 0;
+	border-top: 1px solid var(--color-border);
+	border-radius: 0;
+}
+
+.woocommerce-tabs .mld-calc__legend {
+	float: left;       /* Legende als normale Zeile, die Linie des Fieldsets läuft durch */
+	width: 100%;
+	padding: 0 0 0.5rem;
+}
+
+.woocommerce-tabs .mld-calc__legend + * {
+	clear: both;
+}
+
+.woocommerce-tabs .mld__position {
+	padding: 1rem 0 0;
+	background: none;
+	border: 0;
+	border-top: 1px solid var(--color-border);
+	border-radius: 0;
+}
+
+/* "Alle Möglichkeiten im Überblick" als Akkordeon, standardmäßig zugeklappt */
+.mld-overview {
+	border-top: 1px solid var(--color-border);
+}
+
+.mld-overview__summary {
+	position: relative;
+	display: block;
+	padding: 0.9rem 2rem 0.9rem 0;
+	cursor: pointer;
+	list-style: none;
+}
+
+.mld-overview__summary::-webkit-details-marker {
+	display: none;
+}
+
+.mld-overview__summary::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: 0.25rem;
+	width: 0.6rem;
+	height: 0.6rem;
+	margin-top: -0.45rem;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(45deg);
+	transition: transform 0.15s ease;
+}
+
+.mld-overview[open] > .mld-overview__summary::after {
+	margin-top: -0.2rem;
+	transform: rotate(-135deg);
+}
+
+.mld-overview__summary:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
+}
+
+.mld-overview__body {
+	display: grid;
+	gap: 1.25rem;
+	padding-bottom: 1rem;
+}
+
+.mld-overview__body > * {
+	min-width: 0;
+}

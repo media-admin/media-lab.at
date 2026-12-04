@@ -1121,6 +1121,12 @@
 				reveal: function () {
 					ps.tried = true;
 					refreshLogo();
+					// Liegt der Tab "Veredelung" gerade hinter einem anderen Reiter (zum Beispiel "Preisstaffel"), zuerst umschalten
+					var panel = logoWrap.closest ? logoWrap.closest( '.woocommerce-Tabs-panel' ) : null;
+					if ( panel && panel.offsetParent === null ) {
+						var tabLink = document.querySelector( '.woocommerce-tabs li.ml_decoration_tab a' );
+						if ( tabLink ) { tabLink.click(); }
+					}
 					if ( typeof logoWrap.scrollIntoView === 'function' ) {
 						logoWrap.scrollIntoView( { block: 'center', behavior: 'smooth' } );
 					}

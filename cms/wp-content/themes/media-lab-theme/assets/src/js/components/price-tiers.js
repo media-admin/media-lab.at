@@ -4,8 +4,8 @@
  * Summenzeile und Preisanzeige zur Menge im Mengenfeld kommen aus media-lab-woocommerce (wishlist.js, ab 2.13.0).
  * Dieses Modul liefert nur die Staffel:
  *   - einen Haken fuer den Stueckpreis nach Menge (window.mlwUnitPriceFilters),
- *   - die Staffel-Tabelle bei variablen Produkten (Daten aus found_variation, siehe
- *     woocommerce_available_variation-Filter in media-lab-ml-sku.php),
+ *   - die Staffel-Tabelle bei variablen Produkten: serverseitig gerendert (media-lab-ml-sku, Preisspanne je Stufe über alle
+ *     Varianten), immer sichtbar, nicht von Farbe oder Menge abhängig; hier nur die Markierung der aktiven Stufe,
  *   - die Markierung der aktiven Stufe (Event mlw:price-updated).
  * Einfache Produkte: Die Staffel steht als data-ml-tiers am Container (serverseitig gerendert).
  */
@@ -55,11 +55,9 @@ export default class PriceTiers {
     if (this.variableBox) {
       this.tbody = this.variableBox.querySelector('tbody');
     }
+    // Serverseitig gerenderte Tabelle (media-lab-ml-sku) bleibt, wie sie ist; nur ohne Zeilen baut das Skript sie auf
+    this.serverRendered = Boolean(this.tbody && this.tbody.children.length);
     this.matrixKey = null;
-
-    if (this.variableBox && this.form && typeof window.jQuery !== 'undefined') {
-      this.initVariable();
-    }
 
     // Haken im Starter-Kit: Stueckpreis nach Menge. Danach einmal neu rechnen lassen.
     window.mlwUnitPriceFilters = window.mlwUnitPriceFilters || [];
@@ -81,47 +79,6 @@ export default class PriceTiers {
     }
   }
 
-  initVariable() {
-    const $ = window.jQuery;
-
-    $(this.form).on('found_variation', (event, variation) => {
-      const tiers = variation.ml_price_tiers;
-      const basePrice = parseFloat(variation.display_price);
-
-      if (!hasDiscount(tiers) || Number.isNaN(basePrice)) {
-        this.variableBox.style.display = 'none';
-        return;
-      }
-
-      this.render(tiers, basePrice);
-      this.variableBox.style.display = '';
-      // Die Summenzeile (Starter-Kit) rechnet neu und meldet die aktive Stufe zurueck
-      document.dispatchEvent(new CustomEvent('mlw:recalculate'));
-    });
-
-    $(this.form).on('reset_data', () => {
-      this.variableBox.style.display = 'none';
-    });
-  }
-
-  render(tiers, basePrice) {
-    this.tbody.innerHTML = '';
-
-    tiers.forEach((tier) => {
-      const row = document.createElement('tr');
-
-      const qtyCell = document.createElement('td');
-      qtyCell.textContent = `ab ${tier.min_quantity}`;
-
-      const priceCell = document.createElement('td');
-      priceCell.textContent = money(tierPrice(basePrice, parseFloat(tier.discount_percent) || 0));
-
-      row.appendChild(qtyCell);
-      row.appendChild(priceCell);
-      this.tbody.appendChild(row);
-    });
-  }
-
   /** Haken fuer mlwUnitPriceFilters: Stueckpreis der Staffelstufe, die zur Menge passt. */
   unitPrice(price, qty, ctx) {
     const tiers = this.simpleTiers || (ctx && ctx.variation ? ctx.variation.ml_price_tiers : null);
@@ -134,25 +91,19 @@ export default class PriceTiers {
 
   /**
    * Staffel der Größenmatrix: aus den Zusatzdaten der Varianten (mlwMatrix.variations[id].x.ml_price_tiers, Filter
-   * mlw_variation_size_matrix_extra in media-lab-ml-sku). Zuerst die Varianten mit Menge, sonst die erste mit Staffel.
+   * mlw_variation_size_matrix_extra in media-lab-ml-sku). Immer die erste Variante mit Staffel (aufsteigende ID), unabhängig von
+   * Farbe und Menge, damit die Tabelle immer gleich aussieht und zur serverseitig gerenderten Tabelle passt.
    */
   matrixTiers() {
     const variations = window.mlwMatrix && window.mlwMatrix.variations;
     if (!variations) {
       return null;
     }
-    const pick = (extra) => (extra && hasDiscount(extra.ml_price_tiers) ? extra.ml_price_tiers : null);
-    const lines = window.mlwSizeMatrix && window.mlwSizeMatrix.active ? window.mlwSizeMatrix.lines() : [];
-    for (const line of lines) {
-      const tiers = pick(line.extra);
-      if (tiers) {
-        return tiers;
-      }
-    }
-    for (const id of Object.keys(variations)) {
-      const tiers = pick(variations[id].x);
-      if (tiers) {
-        return tiers;
+    const ids = Object.keys(variations).sort((a, b) => Number(a) - Number(b));
+    for (const id of ids) {
+      const extra = variations[id].x;
+      if (extra && hasDiscount(extra.ml_price_tiers)) {
+        return extra.ml_price_tiers;
       }
     }
     return null;
@@ -165,22 +116,46 @@ export default class PriceTiers {
     }
     const tiers = this.matrixTiers();
     if (!tiers) {
-      this.variableBox.style.display = 'none';
       return;
     }
 
     const key = JSON.stringify(tiers);
-    if (key !== this.matrixKey) {
+    if (!this.serverRendered && key !== this.matrixKey) {
       this.matrixKey = key;
       this.renderMatrix(tiers);
     }
-    this.variableBox.style.display = '';
 
     const tier = pickTier(tiers, detail.qty);
     const row = tier ? this.tbody.querySelectorAll('tr')[tier.index] : null;
     if (row) {
       row.classList.add('is-active');
     }
+  }
+
+  /**
+   * Stückpreis je Staffelstufe über alle Varianten (die Größen haben verschiedene Preise): kleinster und größter Preis.
+   * Jede Variante rechnet mit ihrer eigenen Staffel (pickTier bei der Mindestmenge der Stufe).
+   */
+  matrixPriceRange(minQuantity) {
+    const variations = (window.mlwMatrix && window.mlwMatrix.variations) || {};
+    let low = null;
+    let high = null;
+    Object.keys(variations).forEach((id) => {
+      const v = variations[id];
+      const base = typeof v.p === 'number' ? v.p : null;
+      if (base === null) {
+        return;
+      }
+      const own = v.x && hasDiscount(v.x.ml_price_tiers) ? v.x.ml_price_tiers : null;
+      const tier = own ? pickTier(own, minQuantity) : null;
+      const price = tier ? tierPrice(base, tier.discount) : base;
+      low = low === null ? price : Math.min(low, price);
+      high = high === null ? price : Math.max(high, price);
+    });
+    if (low === null) {
+      return '';
+    }
+    return low === high ? money(low) : `${money(low)} – ${money(high)}`;
   }
 
   renderMatrix(tiers) {
@@ -192,12 +167,16 @@ export default class PriceTiers {
       const discount = parseFloat(tier.discount_percent) || 0;
 
       const qtyCell = document.createElement('td');
-      qtyCell.textContent = `ab ${tier.min_quantity}`;
+      qtyCell.textContent = `ab ${tier.min_quantity} Stück`;
+
+      const priceCell = document.createElement('td');
+      priceCell.textContent = this.matrixPriceRange(parseInt(tier.min_quantity, 10) || 0);
 
       const rateCell = document.createElement('td');
-      rateCell.textContent = discount > 0 ? `−${percent.format(discount)} %` : 'Normalpreis';
+      rateCell.textContent = discount > 0 ? `−${percent.format(discount)} %` : '';
 
       row.appendChild(qtyCell);
+      row.appendChild(priceCell);
       row.appendChild(rateCell);
       this.tbody.appendChild(row);
     });
