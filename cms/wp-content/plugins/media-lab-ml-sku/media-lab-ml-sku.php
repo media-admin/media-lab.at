@@ -4,7 +4,7 @@
  * Description: Generates Media Lab SKUs (ML-CODE-NNNNNN(-VVV)) for WooCommerce products/variations.
  *              Fires after WP All Import finishes writing custom fields (pmxi_saved_post),
  *              with a manual-save fallback and an atomic counter to avoid race conditions.
- * Version: 0.8.0
+ * Version: 0.9.0
  */
 
 defined('ABSPATH') || exit;
@@ -1012,8 +1012,23 @@ add_filter( 'media_lab_ajax_search_result', function( $result, $post_id, $post_t
  *   keine Variantenauswahl - dort direkt aus dem Parent-Feld.
  */
 
+/**
+ * Staffel-Rohdaten (_ml_price_tiers_raw) einer Variante bzw. eines Produkts. Hat eine Variante keine eigene Staffel, gilt die
+ * des Eltern-Produkts: Makito liefert die Staffel je Produkt (nicht je Variante wie Cotton Classics), die Varianten erben sie.
+ */
+function ml_price_tiers_raw_for( int $post_id ): string {
+    $raw = (string) get_post_meta( $post_id, '_ml_price_tiers_raw', true );
+    if ( $raw === '' && get_post_type( $post_id ) === 'product_variation' ) {
+        $parent = (int) wp_get_post_parent_id( $post_id );
+        if ( $parent > 0 ) {
+            $raw = (string) get_post_meta( $parent, '_ml_price_tiers_raw', true );
+        }
+    }
+    return $raw;
+}
+
 add_filter( 'woocommerce_available_variation', function( $data, $product, $variation ) {
-    $raw = get_post_meta( $variation->get_id(), '_ml_price_tiers_raw', true );
+    $raw = ml_price_tiers_raw_for( $variation->get_id() );
     if ( $raw ) {
         $decoded = json_decode( $raw, true );
         $data['ml_price_tiers'] = is_array( $decoded ) ? $decoded : null;
@@ -1057,7 +1072,7 @@ add_filter( 'mlw_wishlist_unit_price', function ( $price, $item, $source, $quant
     if ( $price === null || ! $source instanceof WC_Product ) {
         return $price;
     }
-    $raw   = get_post_meta( $source->get_id(), '_ml_price_tiers_raw', true );
+    $raw   = ml_price_tiers_raw_for( $source->get_id() );
     $tiers = $raw ? json_decode( $raw, true ) : null;
     if ( ! is_array( $tiers ) || ! ml_price_tiers_have_discount( $tiers ) ) {
         return $price;
@@ -1084,7 +1099,7 @@ add_filter( 'mlw_variation_size_matrix_extra', function ( $extra, $variation ) {
     if ( ! $variation instanceof WC_Product ) {
         return $extra;
     }
-    $raw   = get_post_meta( $variation->get_id(), '_ml_price_tiers_raw', true );
+    $raw   = ml_price_tiers_raw_for( $variation->get_id() );
     $tiers = $raw ? json_decode( $raw, true ) : null;
     if ( is_array( $tiers ) && ml_price_tiers_have_discount( $tiers ) ) {
         $extra['ml_price_tiers'] = $tiers;
@@ -1189,7 +1204,7 @@ function ml_price_tiers_variable_rows( WC_Product $product ): array {
         if ( $price === '' || $price === null ) {
             continue;
         }
-        $raw   = get_post_meta( $variation_id, '_ml_price_tiers_raw', true );
+        $raw   = ml_price_tiers_raw_for( (int) $variation_id );
         $tiers = $raw ? json_decode( $raw, true ) : null;
         $tiers = ( is_array( $tiers ) && ml_price_tiers_have_discount( $tiers ) ) ? $tiers : null;
         if ( $ref === null && $tiers ) {
@@ -1926,6 +1941,36 @@ add_filter( 'mlw_variation_swatches', '__return_true' );
 // alle anderen behalten das normale Formular. Zum Abschalten diese Zeile entfernen.
 add_filter( 'mlw_variation_size_matrix', '__return_true' );
 
+// Farbmatrix (media-lab-woocommerce ab 2.44.0, Standard dort aus): Produkte mit nur einer Farbe als Variationsattribut (Werbemittel,
+// vor allem Makito) zeigen alle Farben als Kacheln mit je einem Mengenfeld. Entscheidung Markus 04.12.2026 (Variante B).
+add_filter( 'mlw_variation_color_matrix', '__return_true' );
+
+/**
+ * Konfigurator-Wizard (Makito) ausschalten, ohne Daten zu ändern (Entscheidung Markus 04.12.2026, Variante B).
+ *
+ * Der Wizard hängt am ACF-Feld is_configurable. Ist er aus, meldet get_field( 'is_configurable' ) im Frontend 0: Die Produkte zeigen
+ * die normale Produktseite (Mengenfeld oder Farbmatrix, Staffel-Tab, Veredelung, "Zur Anfrage hinzufügen"). Die Felder in der
+ * Datenbank bleiben unverändert, der Wizard-Code bleibt im Starter Kit (Tag wizard-stand-2026-12-04). Im Backend, in WP-CLI und im
+ * Cron (Importe) gilt weiter der echte Wert.
+ *
+ * Standard: nur auf lokalen Entwicklungsseiten (Host endet auf .localdev). AUF DEM LIVE-SYSTEM BLEIBT DER WIZARD AN, bis Markus es
+ * ausdrücklich freigibt; dann entweder den Filter auf true setzen oder die Bedingung in ml_sku_wizard_disabled() ändern:
+ *   add_filter( 'ml_sku_wizard_disabled', '__return_true' );
+ * Zurück zum Wizard: Filter auf false (oder die Zeile entfernen).
+ */
+function ml_sku_wizard_disabled(): bool {
+    $host  = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+    $local = $host !== '' && substr( $host, -9 ) === '.localdev';
+    return (bool) apply_filters( 'ml_sku_wizard_disabled', $local );
+}
+
+add_filter( 'acf/load_value/name=is_configurable', function ( $value ) {
+    if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+        return $value;
+    }
+    return ml_sku_wizard_disabled() ? 0 : $value;
+}, 20 );
+
 // Mengenstaffel (Textil) und Veredelung rechnen mit der Gesamtmenge des Produkts (alle Farben und Größen), nicht je Eintrag
 add_filter( 'mlw_wishlist_price_by_product_quantity', '__return_true' );
 
@@ -1971,6 +2016,9 @@ require_once __DIR__ . '/inc/konfigurator-bilder.php';
 
 // Farbauswahl unter der Galerie (12/2026), siehe inc/farbe-links.php
 require_once __DIR__ . '/inc/farbe-links.php';
+
+// Einheitliche Preisanzeige (Summe statt Stückpreis) für alle Produkttypen (12/2026), siehe inc/preisanzeige.php
+require_once __DIR__ . '/inc/preisanzeige.php';
 
 // Kategorie-Filter im Shop und Gruppen in der Filterleiste (11/2026), siehe inc/kategorie-filter.php
 require_once __DIR__ . '/inc/kategorie-filter.php';

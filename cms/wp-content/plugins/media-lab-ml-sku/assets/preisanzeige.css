@@ -1,0 +1,31 @@
+/*
+ * Einheitliche Preisanzeige (inc/preisanzeige.php, assets/preisanzeige.js), gilt für alle Produkttypen.
+ * Klasse ml-price-has-total und das Element .ml-price-big setzt preisanzeige.js, sobald der Shop eine Summe meldet.
+ * Dann entfallen die Stückpreiszeile und die Shop-Zeile "Gesamt (n Stück)", es bleibt der große rote Betrag,
+ * wie ihn media-lab-ml-decoration mit Veredelung zeigt (.mld-price-combined__amount).
+ */
+.single-product .summary.ml-price-has-total > .price,
+.single-product .summary.ml-price-has-total > .mlw-price-total {
+	display: none;
+}
+
+.single-product .summary .ml-price-big {
+	margin: 0.5rem 0 1.25rem;
+}
+
+.single-product .summary .ml-price-big[hidden] {
+	display: none;
+}
+
+.single-product .summary .ml-price-big strong {
+	display: block;
+	font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+	font-weight: 700;
+	line-height: 1.15;
+	color: var(--color-primary);
+}
+
+/* Mit gewählter Veredelung steht der Gesamtpreis inkl. Veredelung da, dann kein zweiter Betrag */
+.single-product .summary:has(.mld-price-combined:not([hidden])) .ml-price-big {
+	display: none;
+}

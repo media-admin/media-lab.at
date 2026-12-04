@@ -110,30 +110,4 @@
 	}
 }
 
-/* Preisanzeige bei Mengen (Klasse und .ml-price-big setzt farbe-links.js): Preisspanne und Shop-Zeile "Gesamt (n Stück)" entfallen,
-   es bleibt der große rote Betrag, wie ihn media-lab-ml-decoration mit Veredelung zeigt (.mld-price-combined__amount) */
-.single-product .summary.ml-price-has-total > .price,
-.single-product .summary.ml-price-has-total > .mlw-price-total {
-	display: none;
-}
-
-.single-product .summary .ml-price-big {
-	margin: 0.5rem 0 1.25rem;
-}
-
-.single-product .summary .ml-price-big[hidden] {
-	display: none;
-}
-
-.single-product .summary .ml-price-big strong {
-	display: block;
-	font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
-	font-weight: 700;
-	line-height: 1.15;
-	color: var(--color-primary);
-}
-
-/* Mit gewählter Veredelung steht der Gesamtpreis inkl. Veredelung da, dann kein zweiter Betrag */
-.single-product .summary:has(.mld-price-combined:not([hidden])) .ml-price-big {
-	display: none;
-}
+/* Die einheitliche Preisanzeige (Summe statt Stückpreis) steht seit 04.12.2026 in preisanzeige.css und gilt für alle Produkttypen. */

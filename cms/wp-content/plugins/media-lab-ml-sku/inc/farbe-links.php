@@ -31,6 +31,11 @@ function ml_sku_color_left_active( $product ): bool {
     if ( function_exists( 'get_field' ) && get_field( 'is_configurable', $product->get_id() ) ) {
         return false;
     }
+    // Produkte mit nur einer Farbe zeigen die Farbmatrix (Kacheln mit Mengenfeld, media-lab-woocommerce ab 2.44.0): kein Farbfeld links
+    if ( class_exists( 'MediaLab_Variation_Size_Matrix' ) && method_exists( 'MediaLab_Variation_Size_Matrix', 'mode_for' )
+        && MediaLab_Variation_Size_Matrix::mode_for( $product ) === 'color' ) {
+        return false;
+    }
     $attributes = $product->get_variation_attributes();
     return ! empty( $attributes['pa_color'] );
 }
